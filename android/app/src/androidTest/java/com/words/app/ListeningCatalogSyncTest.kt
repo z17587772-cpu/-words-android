@@ -1,0 +1,116 @@
+package com.words.app
+
+import android.util.Base64
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ListeningCatalogSyncTest {
+    @Test
+    fun verifiesEd25519EnvelopeAndRejectsPayloadTampering() {
+        // Fixed RFC 8032-compatible test key material avoids AndroidKeyStore's
+        // hardware-backed KeyPairGenerator, which is not initialized in CI emulators.
+        val payload = """{"schema_version":1,"catalog_version":1,"packages":[]}"""
+            .toByteArray(Charsets.UTF_8)
+        val publicKey = "MCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg="
+        val signature = "0TEqXGbjK8Ue/K5fY5stXk6oWL/rPBDibvBdbjyBjRjQAczGYnFW1WIWywIBSrDABdtM1PHqNu5JF/E3/KW7AQ=="
+        val envelope = JSONObject()
+            .put("payload", Base64.encodeToString(payload, Base64.NO_WRAP))
+            .put("signature", signature)
+            .toString()
+            .toByteArray(Charsets.UTF_8)
+
+        assertArrayEquals(payload, ListeningCatalogSync.verifyEnvelope(envelope, publicKey))
+
+        val tamperedPayload = payload.copyOf().also { it[it.lastIndex - 2] = '2'.code.toByte() }
+        val tamperedEnvelope = JSONObject()
+            .put("payload", Base64.encodeToString(tamperedPayload, Base64.NO_WRAP))
+            .put("signature", signature)
+            .toString()
+            .toByteArray(Charsets.UTF_8)
+        try {
+            ListeningCatalogSync.verifyEnvelope(tamperedEnvelope, publicKey)
+            throw AssertionError("Tampered catalog payload was accepted")
+        } catch (expected: IllegalArgumentException) {
+            // Signature mismatch must fail closed.
+        }
+    }
+
+    @Test
+    fun parsesOnlySameHostHttpsPackages() {
+        val catalog = JSONObject()
+            .put("schema_version", 1)
+            .put("catalog_version", 3)
+            .put("packages", JSONArray().put(packageEntry("https://cdn.example.org/course.zip")))
+        val (version, entries) = ListeningCatalogSync.parseCatalog(
+            catalog.toString().toByteArray(Charsets.UTF_8),
+            "cdn.example.org",
+            22
+        )
+        assertEquals(3L, version)
+        assertEquals("advanced_week_001", entries.single().id)
+
+        val foreignHost = JSONObject()
+            .put("schema_version", 1)
+            .put("catalog_version", 4)
+            .put("packages", JSONArray().put(packageEntry("https://other.example.org/course.zip")))
+        try {
+            ListeningCatalogSync.parseCatalog(
+                foreignHost.toString().toByteArray(Charsets.UTF_8),
+                "cdn.example.org",
+                22
+            )
+            throw AssertionError("Foreign package host was accepted")
+        } catch (expected: IllegalArgumentException) {
+            // The catalog host is the package download trust boundary.
+        }
+    }
+
+    @Test
+    fun rejectsDuplicatePackageIdsAndSkipsPackagesRequiringANewerApp() {
+        val duplicate = JSONObject()
+            .put("schema_version", 1)
+            .put("catalog_version", 5)
+            .put("packages", JSONArray()
+                .put(packageEntry("https://cdn.example.org/one.zip"))
+                .put(packageEntry("https://cdn.example.org/two.zip")))
+        try {
+            ListeningCatalogSync.parseCatalog(
+                duplicate.toString().toByteArray(Charsets.UTF_8),
+                "cdn.example.org",
+                22
+            )
+            throw AssertionError("Duplicate package IDs were accepted")
+        } catch (expected: IllegalArgumentException) {
+            // A catalog may publish only one current version per package ID.
+        }
+
+        val newerApp = JSONObject()
+            .put("schema_version", 1)
+            .put("catalog_version", 6)
+            .put("packages", JSONArray().put(packageEntry(
+                "https://cdn.example.org/course.zip",
+                minimumAppVersion = 23
+            )))
+        val (_, compatibleEntries) = ListeningCatalogSync.parseCatalog(
+            newerApp.toString().toByteArray(Charsets.UTF_8),
+            "cdn.example.org",
+            22
+        )
+        assertEquals(0, compatibleEntries.size)
+    }
+
+    private fun packageEntry(url: String, minimumAppVersion: Int = 22): JSONObject =
+        JSONObject()
+            .put("package_id", "advanced_week_001")
+            .put("package_version", 1)
+            .put("minimum_app_version_code", minimumAppVersion)
+            .put("url", url)
+            .put("size_bytes", 1024)
+            .put("sha256", "a".repeat(64))
+}

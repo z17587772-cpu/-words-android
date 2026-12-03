@@ -1,0 +1,5579 @@
+{
+  "audit_version": 1,
+  "scope": "read-only audit of the 11 source JSON packs; no data mutation",
+  "total_pack_records": 50698,
+  "global_unique_headwords_casefolded": 14990,
+  "headwords_shared_by_multiple_packs": 9838,
+  "repeated_occurrences_across_packs": 35708,
+  "cross_pack_case_variants": [
+    {
+      "normalized": "ad",
+      "forms": [
+        "AD",
+        "ad"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "baby",
+      "forms": [
+        "Baby",
+        "baby"
+      ],
+      "packs": [
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "false",
+      "forms": [
+        "FALSE",
+        "false"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "cet6_core.json",
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "kaoyan_core.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "i",
+      "forms": [
+        "I",
+        "i"
+      ],
+      "packs": [
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "internet",
+      "forms": [
+        "Internet",
+        "internet"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json",
+        "kaoyan_core.json"
+      ]
+    },
+    {
+      "normalized": "lost",
+      "forms": [
+        "Lost",
+        "lost"
+      ],
+      "packs": [
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json"
+      ]
+    },
+    {
+      "normalized": "miss",
+      "forms": [
+        "Miss",
+        "miss"
+      ],
+      "packs": [
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "true",
+      "forms": [
+        "TRUE",
+        "true"
+      ],
+      "packs": [
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "x-ray",
+      "forms": [
+        "X-ray",
+        "x-ray"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "gaokao_standard_2025.json",
+        "ielts_core.json"
+      ]
+    },
+    {
+      "normalized": "indicate",
+      "forms": [
+        "Indicate",
+        "indicate"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "cet6_core.json",
+        "gaokao_standard_2025.json",
+        "gre_core.json",
+        "highschool_extension_3743.json",
+        "kaoyan_core.json",
+        "ngsl_nawl_core_3000.json",
+        "toefl_core.json"
+      ]
+    },
+    {
+      "normalized": "pacific",
+      "forms": [
+        "Pacific",
+        "pacific"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "cet6_core.json",
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json",
+        "sat_core.json"
+      ]
+    },
+    {
+      "normalized": "arctic",
+      "forms": [
+        "Arctic",
+        "arctic"
+      ],
+      "packs": [
+        "cet6_core.json",
+        "gaokao_standard_2025.json",
+        "gmat_core.json",
+        "gre_core.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json",
+        "sat_core.json",
+        "toefl_core.json"
+      ]
+    },
+    {
+      "normalized": "dynamic",
+      "forms": [
+        "Dynamic",
+        "dynamic"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "cet6_core.json",
+        "gaokao_standard_2025.json",
+        "gmat_core.json",
+        "gre_core.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json",
+        "kaoyan_core.json",
+        "sat_core.json",
+        "toefl_core.json"
+      ]
+    },
+    {
+      "normalized": "dynasty",
+      "forms": [
+        "Dynasty",
+        "dynasty"
+      ],
+      "packs": [
+        "gaokao_standard_2025.json",
+        "highschool_extension_3743.json",
+        "kaoyan_core.json"
+      ]
+    },
+    {
+      "normalized": "mosquito",
+      "forms": [
+        "Mosquito",
+        "mosquito"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "cet6_core.json",
+        "gaokao_standard_2025.json",
+        "gmat_core.json",
+        "gre_core.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json",
+        "kaoyan_core.json",
+        "sat_core.json"
+      ]
+    },
+    {
+      "normalized": "antarctic",
+      "forms": [
+        "Antarctic",
+        "antarctic"
+      ],
+      "packs": [
+        "cet6_core.json",
+        "gmat_core.json",
+        "gre_core.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json"
+      ]
+    },
+    {
+      "normalized": "august",
+      "forms": [
+        "August",
+        "august"
+      ],
+      "packs": [
+        "gre_core.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "mom",
+      "forms": [
+        "Mom",
+        "mom"
+      ],
+      "packs": [
+        "highschool_extension_3743.json",
+        "ngsl_nawl_core_3000.json"
+      ]
+    },
+    {
+      "normalized": "scratch",
+      "forms": [
+        "Scratch",
+        "scratch"
+      ],
+      "packs": [
+        "cet4_core.json",
+        "cet6_core.json",
+        "highschool_extension_3743.json",
+        "ielts_core.json",
+        "kaoyan_core.json",
+        "toefl_core.json"
+      ]
+    }
+  ],
+  "cross_pack_case_variant_count": 19,
+  "missing_examples_total": 50698,
+  "missing_example_translations_total": 50698,
+  "examples_policy": "All examples and example translations are blank in the current packs. wordbooks/SOURCES.md states that missing examples are intentionally left blank. This is not a JSON integrity error, but remains a learning-content coverage gap.",
+  "source_license_files": [
+    {
+      "path": "SOURCES.md",
+      "present": true
+    },
+    {
+      "path": "ECDICT-LICENSE-MIT.txt",
+      "present": true
+    },
+    {
+      "path": "WordTyper-LICENSE-MIT.txt",
+      "present": true
+    },
+    {
+      "path": "WordTyper-NOTICE.md",
+      "present": true
+    },
+    {
+      "path": "KyleBing-LICENSE.txt",
+      "present": true
+    },
+    {
+      "path": "NGSL-ATTRIBUTION.txt",
+      "present": true
+    }
+  ],
+  "global_errors": [],
+  "packs": [
+    {
+      "filename": "gaokao_standard_2025.json",
+      "id": "gaokao_standard_2025",
+      "display_name": "新课标核心词汇（2025修订·校核版）",
+      "version": 4,
+      "record_count": 3097,
+      "sha256": "746b11245f5e71cac969a41fa4d861bb5b5606d7821e74a5842ae464c47843f2",
+      "source_bytes": 1266831,
+      "unique_exact_headwords": 3097,
+      "unique_casefolded_headwords": 3097,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 15,
+          "samples": [
+            "a.m.",
+            "according to",
+            "download",
+            "firework",
+            "ice-cream",
+            "laptop",
+            "online",
+            "p.m.",
+            "website",
+            "blog",
+            "bored",
+            "due to",
+            "ought to",
+            "BCE",
+            "CE"
+          ]
+        },
+        "pos": {
+          "count": 14,
+          "samples": [
+            "a.m.",
+            "according to",
+            "AI",
+            "ice-cream",
+            "laptop",
+            "Mr",
+            "Mrs",
+            "Ms",
+            "PE",
+            "p.m.",
+            "due to",
+            "mobile phone",
+            "ought to",
+            "CE"
+          ]
+        },
+        "example": {
+          "count": 3097,
+          "samples": [
+            "a.m.",
+            "a / an",
+            "ability",
+            "able",
+            "about",
+            "above",
+            "abroad",
+            "absent",
+            "accept",
+            "accident",
+            "according to",
+            "account",
+            "ache",
+            "achieve",
+            "across",
+            "act",
+            "action",
+            "active",
+            "activity",
+            "actor",
+            "actually",
+            "ad",
+            "add",
+            "address",
+            "admire",
+            "adult",
+            "advantage",
+            "advice",
+            "advise",
+            "afford",
+            "afraid",
+            "after",
+            "afternoon",
+            "again",
+            "against",
+            "age",
+            "ago",
+            "agree",
+            "ahead",
+            "AI",
+            "aid",
+            "aim",
+            "air",
+            "airport",
+            "alarm",
+            "alive",
+            "all",
+            "allow",
+            "almost",
+            "alone"
+          ]
+        },
+        "example_zh": {
+          "count": 3097,
+          "samples": [
+            "a.m.",
+            "a / an",
+            "ability",
+            "able",
+            "about",
+            "above",
+            "abroad",
+            "absent",
+            "accept",
+            "accident",
+            "according to",
+            "account",
+            "ache",
+            "achieve",
+            "across",
+            "act",
+            "action",
+            "active",
+            "activity",
+            "actor",
+            "actually",
+            "ad",
+            "add",
+            "address",
+            "admire",
+            "adult",
+            "advantage",
+            "advice",
+            "advise",
+            "afford",
+            "afraid",
+            "after",
+            "afternoon",
+            "again",
+            "against",
+            "age",
+            "ago",
+            "agree",
+            "ahead",
+            "AI",
+            "aid",
+            "aim",
+            "air",
+            "airport",
+            "alarm",
+            "alive",
+            "all",
+            "allow",
+            "almost",
+            "alone"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 0,
+        "samples": []
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 1745,
+      "tagged_meanings": 0,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 1701
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 449
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 372
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 339
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 198
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 166
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 120
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 107
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 70
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 48
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 48
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 13
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 4
+        },
+        {
+          "character": "ɪ",
+          "codepoint": "U+026A",
+          "occurrences": 2
+        },
+        {
+          "character": "ˈ",
+          "codepoint": "U+02C8",
+          "occurrences": 2
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n./v.",
+          "count": 857
+        },
+        {
+          "value": "n.",
+          "count": 847
+        },
+        {
+          "value": "v.",
+          "count": 273
+        },
+        {
+          "value": "adj.",
+          "count": 251
+        },
+        {
+          "value": "n./adj.",
+          "count": 168
+        },
+        {
+          "value": "n./adj./v.",
+          "count": 100
+        },
+        {
+          "value": "adv.",
+          "count": 71
+        },
+        {
+          "value": "v./n.",
+          "count": 59
+        },
+        {
+          "value": "n./v./adj.",
+          "count": 53
+        },
+        {
+          "value": "adj./n.",
+          "count": 48
+        },
+        {
+          "value": "pron.",
+          "count": 39
+        },
+        {
+          "value": "adj./adv.",
+          "count": 31
+        },
+        {
+          "value": "n./adj./adv.",
+          "count": 30
+        },
+        {
+          "value": "adj./v.",
+          "count": 16
+        },
+        {
+          "value": "adj./adv./n.",
+          "count": 14
+        },
+        {
+          "value": "prep.",
+          "count": 13
+        },
+        {
+          "value": "n./adj./adv./v.",
+          "count": 10
+        },
+        {
+          "value": "n./adv.",
+          "count": 9
+        },
+        {
+          "value": "prep./adv.",
+          "count": 8
+        },
+        {
+          "value": "n./adj./v./adv.",
+          "count": 8
+        },
+        {
+          "value": "adj./n./v.",
+          "count": 8
+        },
+        {
+          "value": "adj./v./n.",
+          "count": 8
+        },
+        {
+          "value": "adj./n./adv.",
+          "count": 7
+        },
+        {
+          "value": "adv./prep.",
+          "count": 5
+        },
+        {
+          "value": "conj.",
+          "count": 5
+        },
+        {
+          "value": "adj./v./adv./n.",
+          "count": 5
+        },
+        {
+          "value": "adj./v./adv.",
+          "count": 5
+        },
+        {
+          "value": "pl.",
+          "count": 5
+        },
+        {
+          "value": "adj./pron.",
+          "count": 4
+        },
+        {
+          "value": "auxiliary v.",
+          "count": 4
+        },
+        {
+          "value": "adv./n.",
+          "count": 4
+        },
+        {
+          "value": "adv./conj.",
+          "count": 4
+        },
+        {
+          "value": "v./n./adj.",
+          "count": 4
+        },
+        {
+          "value": "adv./adj.",
+          "count": 3
+        },
+        {
+          "value": "prep./conj./adv.",
+          "count": 3
+        },
+        {
+          "value": "n./v./adj./adv.",
+          "count": 3
+        },
+        {
+          "value": "adj./adv./n./v.",
+          "count": 3
+        },
+        {
+          "value": "exclam.",
+          "count": 3
+        },
+        {
+          "value": "n./auxiliary v.",
+          "count": 3
+        },
+        {
+          "value": "adj./adv./prep.",
+          "count": 3
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 263,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 263
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "highschool_extension_3743.json",
+      "id": "highschool_extension_3743",
+      "display_name": "高中扩展词库（3743词）",
+      "version": 3,
+      "record_count": 3743,
+      "sha256": "2cf1c6cfd663cf790b1c217a43c4769b3a7a702fbf99e020acd05f1595bdc789",
+      "source_bytes": 1545425,
+      "unique_exact_headwords": 3743,
+      "unique_casefolded_headwords": 3743,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 3743,
+          "samples": [
+            "a",
+            "abandon",
+            "ability",
+            "able",
+            "abnormal",
+            "aboard",
+            "abolish",
+            "abortion",
+            "about",
+            "above",
+            "abroad",
+            "abrupt",
+            "absence",
+            "absent",
+            "absolute",
+            "absorb",
+            "abstract",
+            "absurd",
+            "abundant",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "accent",
+            "accept",
+            "access",
+            "accessible",
+            "accident",
+            "accommodation",
+            "accompany",
+            "accomplish",
+            "account",
+            "accountant",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustomed",
+            "ache",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaintance",
+            "acquire",
+            "acquisition",
+            "acre",
+            "across",
+            "act",
+            "action"
+          ]
+        },
+        "pos": {
+          "count": 1,
+          "samples": [
+            "handtruck"
+          ]
+        },
+        "example": {
+          "count": 3743,
+          "samples": [
+            "a",
+            "abandon",
+            "ability",
+            "able",
+            "abnormal",
+            "aboard",
+            "abolish",
+            "abortion",
+            "about",
+            "above",
+            "abroad",
+            "abrupt",
+            "absence",
+            "absent",
+            "absolute",
+            "absorb",
+            "abstract",
+            "absurd",
+            "abundant",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "accent",
+            "accept",
+            "access",
+            "accessible",
+            "accident",
+            "accommodation",
+            "accompany",
+            "accomplish",
+            "account",
+            "accountant",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustomed",
+            "ache",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaintance",
+            "acquire",
+            "acquisition",
+            "acre",
+            "across",
+            "act",
+            "action"
+          ]
+        },
+        "example_zh": {
+          "count": 3743,
+          "samples": [
+            "a",
+            "abandon",
+            "ability",
+            "able",
+            "abnormal",
+            "aboard",
+            "abolish",
+            "abortion",
+            "about",
+            "above",
+            "abroad",
+            "abrupt",
+            "absence",
+            "absent",
+            "absolute",
+            "absorb",
+            "abstract",
+            "absurd",
+            "abundant",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "accent",
+            "accept",
+            "access",
+            "accessible",
+            "accident",
+            "accommodation",
+            "accompany",
+            "accomplish",
+            "account",
+            "accountant",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustomed",
+            "ache",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaintance",
+            "acquire",
+            "acquisition",
+            "acre",
+            "across",
+            "act",
+            "action"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 528,
+        "samples": [
+          {
+            "word": "ability",
+            "duplicated_segments": [
+              "才能"
+            ]
+          },
+          {
+            "word": "abnormal",
+            "duplicated_segments": [
+              "变态的"
+            ]
+          },
+          {
+            "word": "absorb",
+            "duplicated_segments": [
+              "吸引"
+            ]
+          },
+          {
+            "word": "abuse",
+            "duplicated_segments": [
+              "虐待",
+              "辱骂"
+            ]
+          },
+          {
+            "word": "academic",
+            "duplicated_segments": [
+              "adj. 学术的",
+              "学者"
+            ]
+          },
+          {
+            "word": "academy",
+            "duplicated_segments": [
+              "n. 学院"
+            ]
+          },
+          {
+            "word": "accept",
+            "duplicated_segments": [
+              "v. 接受"
+            ]
+          },
+          {
+            "word": "access",
+            "duplicated_segments": [
+              "存取"
+            ]
+          },
+          {
+            "word": "accessible",
+            "duplicated_segments": [
+              "可进入的"
+            ]
+          },
+          {
+            "word": "accompany",
+            "duplicated_segments": [
+              "伴奏"
+            ]
+          },
+          {
+            "word": "acquire",
+            "duplicated_segments": [
+              "学到"
+            ]
+          },
+          {
+            "word": "action",
+            "duplicated_segments": [
+              "n. 行动"
+            ]
+          },
+          {
+            "word": "activity",
+            "duplicated_segments": [
+              "n. 活动"
+            ]
+          },
+          {
+            "word": "acute",
+            "duplicated_segments": [
+              "敏锐的"
+            ]
+          },
+          {
+            "word": "adapt",
+            "duplicated_segments": [
+              "改编"
+            ]
+          },
+          {
+            "word": "administration",
+            "duplicated_segments": [
+              "n. 管理"
+            ]
+          },
+          {
+            "word": "admirable",
+            "duplicated_segments": [
+              "adj. 令人钦佩的",
+              "极好的"
+            ]
+          },
+          {
+            "word": "admit",
+            "duplicated_segments": [
+              "v. 承认"
+            ]
+          },
+          {
+            "word": "adolescence",
+            "duplicated_segments": [
+              "n. 青春期"
+            ]
+          },
+          {
+            "word": "adopt",
+            "duplicated_segments": [
+              "收养"
+            ]
+          },
+          {
+            "word": "adventure",
+            "duplicated_segments": [
+              "n. 冒险"
+            ]
+          },
+          {
+            "word": "agenda",
+            "duplicated_segments": [
+              "n. 议程"
+            ]
+          },
+          {
+            "word": "agricultural",
+            "duplicated_segments": [
+              "adj. 农业的"
+            ]
+          },
+          {
+            "word": "aid",
+            "duplicated_segments": [
+              "帮助"
+            ]
+          },
+          {
+            "word": "album",
+            "duplicated_segments": [
+              "签名纪念册"
+            ]
+          },
+          {
+            "word": "algebra",
+            "duplicated_segments": [
+              "n. 代数学"
+            ]
+          },
+          {
+            "word": "alley",
+            "duplicated_segments": [
+              "n. 小巷"
+            ]
+          },
+          {
+            "word": "allocate",
+            "duplicated_segments": [
+              "拨出"
+            ]
+          },
+          {
+            "word": "aloud",
+            "duplicated_segments": [
+              "adv. 大声地",
+              "出声地"
+            ]
+          },
+          {
+            "word": "also",
+            "duplicated_segments": [
+              "adv. 也"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 2296,
+        "samples": [
+          "abandon",
+          "ability",
+          "able",
+          "abnormal",
+          "aboard",
+          "abolish",
+          "abortion",
+          "about",
+          "above",
+          "abroad",
+          "abrupt",
+          "absence",
+          "absent",
+          "absolute",
+          "absorb",
+          "abstract",
+          "absurd",
+          "abundant",
+          "abuse",
+          "academic",
+          "academy",
+          "accelerate",
+          "accept",
+          "access",
+          "accessible",
+          "accident",
+          "accompany",
+          "accomplish",
+          "account",
+          "accountant"
+        ]
+      },
+      "multiline_meanings": 0,
+      "tagged_meanings": 6,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 1054
+        },
+        {
+          "value": "n./v.",
+          "count": 574
+        },
+        {
+          "value": "v./n.",
+          "count": 280
+        },
+        {
+          "value": "adj./n.",
+          "count": 222
+        },
+        {
+          "value": "adj.",
+          "count": 213
+        },
+        {
+          "value": "v.",
+          "count": 119
+        },
+        {
+          "value": "n./adj.",
+          "count": 118
+        },
+        {
+          "value": "v./vt.",
+          "count": 95
+        },
+        {
+          "value": "v./n./vt.",
+          "count": 73
+        },
+        {
+          "value": "n./v./adj.",
+          "count": 71
+        },
+        {
+          "value": "adv.",
+          "count": 63
+        },
+        {
+          "value": "n./v./vt.",
+          "count": 58
+        },
+        {
+          "value": "n./adj./v.",
+          "count": 57
+        },
+        {
+          "value": "n./vt.",
+          "count": 36
+        },
+        {
+          "value": "adj./v.",
+          "count": 34
+        },
+        {
+          "value": "v./n./adj.",
+          "count": 31
+        },
+        {
+          "value": "adj./adv./n.",
+          "count": 29
+        },
+        {
+          "value": "adj./v./n.",
+          "count": 28
+        },
+        {
+          "value": "adj./n./v.",
+          "count": 25
+        },
+        {
+          "value": "pron.",
+          "count": 23
+        },
+        {
+          "value": "adj./adv.",
+          "count": 19
+        },
+        {
+          "value": "adj./n./adv.",
+          "count": 19
+        },
+        {
+          "value": "v./n./vi.",
+          "count": 17
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 17
+        },
+        {
+          "value": "adv./n.",
+          "count": 16
+        },
+        {
+          "value": "pron./n.",
+          "count": 15
+        },
+        {
+          "value": "v./vi.",
+          "count": 14
+        },
+        {
+          "value": "n./adj./adv.",
+          "count": 13
+        },
+        {
+          "value": "adv./adj./n.",
+          "count": 12
+        },
+        {
+          "value": "n./adj./num.",
+          "count": 11
+        },
+        {
+          "value": "n./vi.",
+          "count": 10
+        },
+        {
+          "value": "adj./v./adv./n.",
+          "count": 9
+        },
+        {
+          "value": "abbr.",
+          "count": 8
+        },
+        {
+          "value": "v./vi./vt.",
+          "count": 8
+        },
+        {
+          "value": "n./num./adj.",
+          "count": 8
+        },
+        {
+          "value": "v./adj./n.",
+          "count": 8
+        },
+        {
+          "value": "prep.",
+          "count": 7
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 7
+        },
+        {
+          "value": "adv./prep.",
+          "count": 6
+        },
+        {
+          "value": "vt.",
+          "count": 6
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 483,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 483
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "cet4_core.json",
+      "id": "cet4_core",
+      "display_name": "CET-4 核心词汇",
+      "version": 3,
+      "record_count": 3815,
+      "sha256": "6105e4e6ee5d9c461429ee8c52b5e63fc0f2e79abbb20cfef074676fbd87caef",
+      "source_bytes": 1498092,
+      "unique_exact_headwords": 3815,
+      "unique_casefolded_headwords": 3815,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 10,
+          "samples": [
+            "living-room",
+            "reservior",
+            "so-called",
+            "surprisingly",
+            "theatre",
+            "uptodate",
+            "videotape",
+            "waggon",
+            "well-known",
+            "world-wide"
+          ]
+        },
+        "pos": {
+          "count": 1,
+          "samples": [
+            "reflexion"
+          ]
+        },
+        "example": {
+          "count": 3815,
+          "samples": [
+            "abandon",
+            "ability",
+            "abnormal",
+            "aboard",
+            "absence",
+            "absent",
+            "absolute",
+            "absolutely",
+            "absorb",
+            "abstract",
+            "abundant",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "acceleration",
+            "accent",
+            "accept",
+            "acceptable",
+            "acceptance",
+            "access",
+            "accessory",
+            "accident",
+            "accidental",
+            "accommodate",
+            "accommodation",
+            "accompany",
+            "accomplish",
+            "accord",
+            "accordance",
+            "accordingly",
+            "account",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustom",
+            "accustomed",
+            "ache",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaintance",
+            "acquire",
+            "acquisition",
+            "acre",
+            "act",
+            "action",
+            "active"
+          ]
+        },
+        "example_zh": {
+          "count": 3815,
+          "samples": [
+            "abandon",
+            "ability",
+            "abnormal",
+            "aboard",
+            "absence",
+            "absent",
+            "absolute",
+            "absolutely",
+            "absorb",
+            "abstract",
+            "abundant",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "acceleration",
+            "accent",
+            "accept",
+            "acceptable",
+            "acceptance",
+            "access",
+            "accessory",
+            "accident",
+            "accidental",
+            "accommodate",
+            "accommodation",
+            "accompany",
+            "accomplish",
+            "accord",
+            "accordance",
+            "accordingly",
+            "account",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustom",
+            "accustomed",
+            "ache",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaintance",
+            "acquire",
+            "acquisition",
+            "acre",
+            "act",
+            "action",
+            "active"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 1847,
+      "tagged_meanings": 0,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 2430
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 552
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 494
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 470
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 285
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 216
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 132
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 122
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 79
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 61
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 30
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 11
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 1144
+        },
+        {
+          "value": "a.",
+          "count": 439
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 376
+        },
+        {
+          "value": "n./vt.",
+          "count": 294
+        },
+        {
+          "value": "n./a.",
+          "count": 217
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 167
+        },
+        {
+          "value": "vt./vi.",
+          "count": 155
+        },
+        {
+          "value": "vt.",
+          "count": 144
+        },
+        {
+          "value": "adv.",
+          "count": 141
+        },
+        {
+          "value": "n./v.",
+          "count": 91
+        },
+        {
+          "value": "a./n.",
+          "count": 67
+        },
+        {
+          "value": "n./vi.",
+          "count": 58
+        },
+        {
+          "value": "v.",
+          "count": 52
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 41
+        },
+        {
+          "value": "vi.",
+          "count": 30
+        },
+        {
+          "value": "vi./vt.",
+          "count": 28
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 26
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 26
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 23
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 21
+        },
+        {
+          "value": "a./adv.",
+          "count": 20
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 18
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 18
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 16
+        },
+        {
+          "value": "n./a./v.",
+          "count": 15
+        },
+        {
+          "value": "vt./n.",
+          "count": 12
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 12
+        },
+        {
+          "value": "a./vt.",
+          "count": 11
+        },
+        {
+          "value": "prep.",
+          "count": 8
+        },
+        {
+          "value": "num.",
+          "count": 7
+        },
+        {
+          "value": "a./adv./n.",
+          "count": 7
+        },
+        {
+          "value": "n./vi./vt./a.",
+          "count": 6
+        },
+        {
+          "value": "pron.",
+          "count": 6
+        },
+        {
+          "value": "n./adv.",
+          "count": 6
+        },
+        {
+          "value": "v./n.",
+          "count": 6
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 6
+        },
+        {
+          "value": "conj.",
+          "count": 5
+        },
+        {
+          "value": "a./n./adv.",
+          "count": 5
+        },
+        {
+          "value": "a./n./vt.",
+          "count": 4
+        },
+        {
+          "value": "n./a./adv./vi.",
+          "count": 4
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 783,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 783
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "cet6_core.json",
+      "id": "cet6_core",
+      "display_name": "CET-6 核心词汇",
+      "version": 3,
+      "record_count": 5371,
+      "sha256": "00069bfd7aeced84a4567025edd95400f3e795fb762ec0af39776b4cb45faca5",
+      "source_bytes": 2027793,
+      "unique_exact_headwords": 5371,
+      "unique_casefolded_headwords": 5371,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 25,
+          "samples": [
+            "consistently",
+            "consultancy",
+            "disillusioned",
+            "distil",
+            "firework",
+            "first-rate",
+            "grants",
+            "hypotheses",
+            "indefinitely",
+            "instinctively",
+            "intellectually",
+            "inversely",
+            "ironically",
+            "paradoxically",
+            "positively",
+            "predominantly",
+            "sitting-room",
+            "so-called",
+            "superficially",
+            "surprisingly",
+            "theatre",
+            "vividly",
+            "waggon",
+            "well-known",
+            "world-wide"
+          ]
+        },
+        "pos": {
+          "count": 8,
+          "samples": [
+            "alas",
+            "antisocial",
+            "attent",
+            "crippling",
+            "funding",
+            "grants",
+            "rainforest",
+            "reflexion"
+          ]
+        },
+        "example": {
+          "count": 5371,
+          "samples": [
+            "abandon",
+            "abbreviation",
+            "abide",
+            "abnormal",
+            "abolish",
+            "abrupt",
+            "absence",
+            "absent",
+            "absolute",
+            "absorb",
+            "absorption",
+            "abstract",
+            "absurd",
+            "abundance",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "acceptance",
+            "access",
+            "accessary",
+            "accessible",
+            "accessory",
+            "accidental",
+            "accommodate",
+            "accommodation",
+            "accompany",
+            "accomplishment",
+            "accord",
+            "accordance",
+            "accordingly",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustom",
+            "accustomed",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaint",
+            "acquaintance",
+            "acquire",
+            "acquisition",
+            "acquisitive",
+            "action",
+            "actually",
+            "acute",
+            "adapt"
+          ]
+        },
+        "example_zh": {
+          "count": 5371,
+          "samples": [
+            "abandon",
+            "abbreviation",
+            "abide",
+            "abnormal",
+            "abolish",
+            "abrupt",
+            "absence",
+            "absent",
+            "absolute",
+            "absorb",
+            "absorption",
+            "abstract",
+            "absurd",
+            "abundance",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "acceptance",
+            "access",
+            "accessary",
+            "accessible",
+            "accessory",
+            "accidental",
+            "accommodate",
+            "accommodation",
+            "accompany",
+            "accomplishment",
+            "accord",
+            "accordance",
+            "accordingly",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustom",
+            "accustomed",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaint",
+            "acquaintance",
+            "acquire",
+            "acquisition",
+            "acquisitive",
+            "action",
+            "actually",
+            "acute",
+            "adapt"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 2338,
+      "tagged_meanings": 1,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 3680
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 824
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 718
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 714
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 399
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 314
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 184
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 171
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 120
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 71
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 33
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 28
+        },
+        {
+          "character": "ɪ",
+          "codepoint": "U+026A",
+          "occurrences": 8
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 4
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 3
+        },
+        {
+          "character": "ʊ",
+          "codepoint": "U+028A",
+          "occurrences": 1
+        },
+        {
+          "character": "ˌ",
+          "codepoint": "U+02CC",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 1735
+        },
+        {
+          "value": "a.",
+          "count": 718
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 422
+        },
+        {
+          "value": "n./vt.",
+          "count": 375
+        },
+        {
+          "value": "n./a.",
+          "count": 278
+        },
+        {
+          "value": "vt.",
+          "count": 251
+        },
+        {
+          "value": "vt./vi.",
+          "count": 213
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 211
+        },
+        {
+          "value": "adv.",
+          "count": 188
+        },
+        {
+          "value": "n./v.",
+          "count": 135
+        },
+        {
+          "value": "a./n.",
+          "count": 115
+        },
+        {
+          "value": "v.",
+          "count": 83
+        },
+        {
+          "value": "n./vi.",
+          "count": 72
+        },
+        {
+          "value": "vi./vt.",
+          "count": 46
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 43
+        },
+        {
+          "value": "vi.",
+          "count": 40
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 35
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 30
+        },
+        {
+          "value": "vt./n.",
+          "count": 23
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 23
+        },
+        {
+          "value": "a./adv.",
+          "count": 22
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 22
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 19
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 19
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 19
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 17
+        },
+        {
+          "value": "n./a./v.",
+          "count": 15
+        },
+        {
+          "value": "a./vt.",
+          "count": 14
+        },
+        {
+          "value": "v./n.",
+          "count": 13
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 11
+        },
+        {
+          "value": "n./vi./vt./a.",
+          "count": 8
+        },
+        {
+          "value": "prep.",
+          "count": 7
+        },
+        {
+          "value": "a./n./adv.",
+          "count": 5
+        },
+        {
+          "value": "n./v./a.",
+          "count": 5
+        },
+        {
+          "value": "a./vi./vt.",
+          "count": 5
+        },
+        {
+          "value": "a./adv./n.",
+          "count": 5
+        },
+        {
+          "value": "vt./vi./n./a.",
+          "count": 5
+        },
+        {
+          "value": "n./adv.",
+          "count": 5
+        },
+        {
+          "value": "a./n./vt.",
+          "count": 4
+        },
+        {
+          "value": "n./a./adv./vt.",
+          "count": 4
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 1830,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 1830
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "ielts_core.json",
+      "id": "ielts_core",
+      "display_name": "IELTS 核心词汇",
+      "version": 3,
+      "record_count": 4974,
+      "sha256": "83d58f2e75a81f71f5d25517f2d8f9b87184b235de8b0dd0461980657ac5c4ce",
+      "source_bytes": 1846616,
+      "unique_exact_headwords": 4974,
+      "unique_casefolded_headwords": 4974,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 244,
+          "samples": [
+            "accidents",
+            "accommodations",
+            "account for",
+            "accountants",
+            "actions",
+            "activities",
+            "adults",
+            "advantages",
+            "advertisements",
+            "affairs",
+            "agencies",
+            "animals",
+            "antibiotics",
+            "approaches",
+            "areas",
+            "articles",
+            "assignments",
+            "attacks",
+            "attempts",
+            "beds",
+            "beginners",
+            "belts",
+            "benefits",
+            "bicycles",
+            "birds",
+            "books",
+            "bowls",
+            "bring about",
+            "brothers",
+            "buildings",
+            "candles",
+            "cards",
+            "causes",
+            "charges",
+            "cheaper",
+            "checks",
+            "choices",
+            "cities",
+            "clients",
+            "clubs",
+            "co-operation",
+            "colleagues",
+            "colleges",
+            "companies",
+            "computers",
+            "conditions",
+            "contacts",
+            "costs",
+            "cosy",
+            "countries"
+          ]
+        },
+        "pos": {
+          "count": 20,
+          "samples": [
+            "account for",
+            "accountants",
+            "approaches",
+            "booklist",
+            "bring about",
+            "countries",
+            "crops",
+            "drop-out",
+            "flowers",
+            "fund-raising",
+            "grants",
+            "higher",
+            "hiring",
+            "low-risk",
+            "mathematic",
+            "processing",
+            "recycling",
+            "stronger",
+            "water-proof",
+            "wollongong"
+          ]
+        },
+        "example": {
+          "count": 4974,
+          "samples": [
+            "abbreviation",
+            "ability",
+            "abnormal",
+            "abolish",
+            "aboriginal",
+            "abort",
+            "abortion",
+            "abound",
+            "abrasion",
+            "abridge",
+            "abrupt",
+            "absorb",
+            "abstract",
+            "absurd",
+            "abundance",
+            "abuse",
+            "academic",
+            "accelerate",
+            "access",
+            "accessible",
+            "accessory",
+            "accidents",
+            "acclaim",
+            "accommodate",
+            "accommodation",
+            "accommodations",
+            "accompany",
+            "accomplish",
+            "accord",
+            "account",
+            "account for",
+            "accountant",
+            "accountants",
+            "accounting",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accuser",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaint",
+            "acquire",
+            "acquisition",
+            "action",
+            "actions",
+            "activate",
+            "activities"
+          ]
+        },
+        "example_zh": {
+          "count": 4974,
+          "samples": [
+            "abbreviation",
+            "ability",
+            "abnormal",
+            "abolish",
+            "aboriginal",
+            "abort",
+            "abortion",
+            "abound",
+            "abrasion",
+            "abridge",
+            "abrupt",
+            "absorb",
+            "abstract",
+            "absurd",
+            "abundance",
+            "abuse",
+            "academic",
+            "accelerate",
+            "access",
+            "accessible",
+            "accessory",
+            "accidents",
+            "acclaim",
+            "accommodate",
+            "accommodation",
+            "accommodations",
+            "accompany",
+            "accomplish",
+            "accord",
+            "account",
+            "account for",
+            "accountant",
+            "accountants",
+            "accounting",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accuser",
+            "achieve",
+            "achievement",
+            "acid",
+            "acknowledge",
+            "acquaint",
+            "acquire",
+            "acquisition",
+            "action",
+            "actions",
+            "activate",
+            "activities"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 2162,
+      "tagged_meanings": 2,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 3144
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 722
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 693
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 587
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 325
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 308
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 217
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 183
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 97
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 57
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 55
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 41
+        },
+        {
+          "character": "ˈ",
+          "codepoint": "U+02C8",
+          "occurrences": 28
+        },
+        {
+          "character": "ɪ",
+          "codepoint": "U+026A",
+          "occurrences": 27
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 20
+        },
+        {
+          "character": "ʊ",
+          "codepoint": "U+028A",
+          "occurrences": 8
+        },
+        {
+          "character": "ˌ",
+          "codepoint": "U+02CC",
+          "occurrences": 6
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 5
+        },
+        {
+          "character": "ɜ",
+          "codepoint": "U+025C",
+          "occurrences": 2
+        },
+        {
+          "character": "ː",
+          "codepoint": "U+02D0",
+          "occurrences": 2
+        },
+        {
+          "character": "ε",
+          "codepoint": "U+03B5",
+          "occurrences": 2
+        },
+        {
+          "character": "ɚ",
+          "codepoint": "U+025A",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 1721
+        },
+        {
+          "value": "a.",
+          "count": 650
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 389
+        },
+        {
+          "value": "n./vt.",
+          "count": 345
+        },
+        {
+          "value": "n./a.",
+          "count": 280
+        },
+        {
+          "value": "vt.",
+          "count": 258
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 191
+        },
+        {
+          "value": "vt./vi.",
+          "count": 147
+        },
+        {
+          "value": "n./v.",
+          "count": 141
+        },
+        {
+          "value": "a./n.",
+          "count": 118
+        },
+        {
+          "value": "v.",
+          "count": 69
+        },
+        {
+          "value": "n./vi.",
+          "count": 64
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 46
+        },
+        {
+          "value": "vi./vt.",
+          "count": 41
+        },
+        {
+          "value": "adv.",
+          "count": 41
+        },
+        {
+          "value": "vi.",
+          "count": 36
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 33
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 32
+        },
+        {
+          "value": "vt./n.",
+          "count": 24
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 23
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 21
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 18
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 17
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 17
+        },
+        {
+          "value": "a./adv.",
+          "count": 15
+        },
+        {
+          "value": "a./vt.",
+          "count": 15
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 15
+        },
+        {
+          "value": "v./n.",
+          "count": 13
+        },
+        {
+          "value": "n./a./v.",
+          "count": 10
+        },
+        {
+          "value": "n./vi./vt./a.",
+          "count": 9
+        },
+        {
+          "value": "prep.",
+          "count": 6
+        },
+        {
+          "value": "pl.",
+          "count": 6
+        },
+        {
+          "value": "a./adv./n.",
+          "count": 6
+        },
+        {
+          "value": "vi./n.",
+          "count": 6
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 6
+        },
+        {
+          "value": "a./vi./vt.",
+          "count": 5
+        },
+        {
+          "value": "n./a./adv./vi.",
+          "count": 5
+        },
+        {
+          "value": "abbr.",
+          "count": 5
+        },
+        {
+          "value": "a./vt./vi./n.",
+          "count": 5
+        },
+        {
+          "value": "a./vt./vi./adv.",
+          "count": 4
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 2115,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 2115
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "toefl_core.json",
+      "id": "toefl_core",
+      "display_name": "TOEFL 核心词汇",
+      "version": 3,
+      "record_count": 6959,
+      "sha256": "ede3afb8cd4376db83866afdfb1defbba8a0e9dd506e7b4dae7fe192610dd64c",
+      "source_bytes": 2458258,
+      "unique_exact_headwords": 6959,
+      "unique_casefolded_headwords": 6959,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 109,
+          "samples": [
+            "accompanying",
+            "account for",
+            "adversely",
+            "affordable",
+            "aggressiveness",
+            "approaching",
+            "astonished",
+            "asymmetrical",
+            "automated",
+            "avocational",
+            "awkwardly",
+            "axe",
+            "baby-sitter",
+            "barrenness",
+            "brawling",
+            "cometary",
+            "committed",
+            "competing",
+            "competitiveness",
+            "conciseness",
+            "consciously",
+            "consistently",
+            "coordinated",
+            "courteously",
+            "credentials",
+            "customs",
+            "despoiler",
+            "diligently",
+            "dues",
+            "eclat",
+            "emerging",
+            "entrenched",
+            "ethically",
+            "exceptionally",
+            "eye-catching",
+            "facelift",
+            "far-reaching",
+            "fleeting",
+            "fruitfulness",
+            "fruitlessly",
+            "genetically",
+            "hands-on",
+            "in spite of",
+            "indefinitely",
+            "inextricably",
+            "instinctively",
+            "intentionally",
+            "interconnecting",
+            "irregularly",
+            "jewels"
+          ]
+        },
+        "pos": {
+          "count": 57,
+          "samples": [
+            "accelerating",
+            "account for",
+            "affordable",
+            "avocational",
+            "bipedal",
+            "brawling",
+            "broad-brimmed",
+            "compaction",
+            "competitiveness",
+            "conciseness",
+            "crippling",
+            "desalination",
+            "despoiler",
+            "dissenting",
+            "embryological",
+            "emerging",
+            "expanding",
+            "facilitation",
+            "flagella",
+            "fortuitously",
+            "funding",
+            "handedness",
+            "hands-on",
+            "immodesty",
+            "in spite of",
+            "interconnecting",
+            "larvae",
+            "layering",
+            "millennia",
+            "overlapping",
+            "oversecretion",
+            "oxen",
+            "paddler",
+            "patroller",
+            "per capita",
+            "platelike",
+            "potash",
+            "prototypical",
+            "recurring",
+            "reheating",
+            "reinterpretation",
+            "remaining",
+            "reschedule",
+            "retool",
+            "revitalization",
+            "seamen",
+            "semimolten",
+            "shifting",
+            "smelting",
+            "space shuttle"
+          ]
+        },
+        "example": {
+          "count": 6959,
+          "samples": [
+            "abandon",
+            "abandoned",
+            "abandonment",
+            "abashed",
+            "abate",
+            "abbreviate",
+            "abbreviation",
+            "abdicate",
+            "abduct",
+            "abhor",
+            "abhorrent",
+            "abide",
+            "abiding",
+            "ability",
+            "abject",
+            "ablaze",
+            "ablution",
+            "abnormal",
+            "aboard",
+            "abolish",
+            "abolition",
+            "abolitionist",
+            "abort",
+            "abortive",
+            "abound",
+            "abrasion",
+            "abrasive",
+            "abridge",
+            "abroad",
+            "abrupt",
+            "absence",
+            "absent",
+            "absentee",
+            "absenteeism",
+            "absolute",
+            "absolutely",
+            "absolve",
+            "absorb",
+            "absorbing",
+            "absorption",
+            "abstain",
+            "abstinence",
+            "abstract",
+            "abstraction",
+            "abstruse",
+            "absurd",
+            "abundance",
+            "abundant",
+            "abundantly",
+            "abuse"
+          ]
+        },
+        "example_zh": {
+          "count": 6959,
+          "samples": [
+            "abandon",
+            "abandoned",
+            "abandonment",
+            "abashed",
+            "abate",
+            "abbreviate",
+            "abbreviation",
+            "abdicate",
+            "abduct",
+            "abhor",
+            "abhorrent",
+            "abide",
+            "abiding",
+            "ability",
+            "abject",
+            "ablaze",
+            "ablution",
+            "abnormal",
+            "aboard",
+            "abolish",
+            "abolition",
+            "abolitionist",
+            "abort",
+            "abortive",
+            "abound",
+            "abrasion",
+            "abrasive",
+            "abridge",
+            "abroad",
+            "abrupt",
+            "absence",
+            "absent",
+            "absentee",
+            "absenteeism",
+            "absolute",
+            "absolutely",
+            "absolve",
+            "absorb",
+            "absorbing",
+            "absorption",
+            "abstain",
+            "abstinence",
+            "abstract",
+            "abstraction",
+            "abstruse",
+            "absurd",
+            "abundance",
+            "abundant",
+            "abundantly",
+            "abuse"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 2436,
+      "tagged_meanings": 0,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 5113
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 1084
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 1074
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 956
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 549
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 462
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 332
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 243
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 141
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 78
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 77
+        },
+        {
+          "character": "ɪ",
+          "codepoint": "U+026A",
+          "occurrences": 68
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 42
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 32
+        },
+        {
+          "character": "ˌ",
+          "codepoint": "U+02CC",
+          "occurrences": 11
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 10
+        },
+        {
+          "character": "ˈ",
+          "codepoint": "U+02C8",
+          "occurrences": 5
+        },
+        {
+          "character": "ʊ",
+          "codepoint": "U+028A",
+          "occurrences": 4
+        },
+        {
+          "character": "ɚ",
+          "codepoint": "U+025A",
+          "occurrences": 2
+        },
+        {
+          "character": "ɜ",
+          "codepoint": "U+025C",
+          "occurrences": 1
+        },
+        {
+          "character": "ː",
+          "codepoint": "U+02D0",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 2195
+        },
+        {
+          "value": "a.",
+          "count": 1438
+        },
+        {
+          "value": "vt.",
+          "count": 491
+        },
+        {
+          "value": "n./vt.",
+          "count": 366
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 362
+        },
+        {
+          "value": "n./a.",
+          "count": 285
+        },
+        {
+          "value": "vt./vi.",
+          "count": 256
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 184
+        },
+        {
+          "value": "a./n.",
+          "count": 161
+        },
+        {
+          "value": "adv.",
+          "count": 160
+        },
+        {
+          "value": "n./v.",
+          "count": 147
+        },
+        {
+          "value": "v.",
+          "count": 120
+        },
+        {
+          "value": "n./vi.",
+          "count": 74
+        },
+        {
+          "value": "vi.",
+          "count": 66
+        },
+        {
+          "value": "vi./vt.",
+          "count": 58
+        },
+        {
+          "value": "vt./n.",
+          "count": 45
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 42
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 34
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 31
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 28
+        },
+        {
+          "value": "a./adv.",
+          "count": 25
+        },
+        {
+          "value": "a./vt.",
+          "count": 22
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 22
+        },
+        {
+          "value": "n./a./v.",
+          "count": 20
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 20
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 19
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 18
+        },
+        {
+          "value": "v./n.",
+          "count": 18
+        },
+        {
+          "value": "vi./n.",
+          "count": 13
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 10
+        },
+        {
+          "value": "a./v.",
+          "count": 9
+        },
+        {
+          "value": "vt./a.",
+          "count": 9
+        },
+        {
+          "value": "n./vi./vt./a.",
+          "count": 8
+        },
+        {
+          "value": "pl.",
+          "count": 8
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 7
+        },
+        {
+          "value": "a./n./vt.",
+          "count": 6
+        },
+        {
+          "value": "vt./vi./a.",
+          "count": 6
+        },
+        {
+          "value": "n./a./adv./vt.",
+          "count": 6
+        },
+        {
+          "value": "v./a.",
+          "count": 5
+        },
+        {
+          "value": "a./vt./vi./adv.",
+          "count": 5
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 3927,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 3927
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "gre_core.json",
+      "id": "gre_core",
+      "display_name": "GRE 核心词汇",
+      "version": 3,
+      "record_count": 7485,
+      "sha256": "28bf1dc0e3e0f7e1ce418a9aa2eceeff29ed856c8071b9847f264e8a36ff8308",
+      "source_bytes": 2498335,
+      "unique_exact_headwords": 7485,
+      "unique_casefolded_headwords": 7485,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 75,
+          "samples": [
+            "affordable",
+            "artifacts",
+            "befuddlement",
+            "blighted",
+            "byline",
+            "cardiologist",
+            "committed",
+            "cringing",
+            "damped",
+            "deflated",
+            "derangement",
+            "double-cross",
+            "down-to-earth",
+            "enlightening",
+            "even-tempered",
+            "facilities",
+            "factorable",
+            "fail-safe",
+            "far-reaching",
+            "filings",
+            "flatulence",
+            "fleeting",
+            "four-poster",
+            "freelancer",
+            "full-blown",
+            "full-bodied",
+            "garbled",
+            "graduated",
+            "gripping",
+            "heavy-handedness",
+            "herpetologist",
+            "hyperactivity",
+            "impressed",
+            "indispensability",
+            "inflamed",
+            "inured",
+            "judiciousness",
+            "lackluster",
+            "maculated",
+            "minutes",
+            "muffled",
+            "muniments",
+            "muted",
+            "naysayer",
+            "nippers",
+            "oafishness",
+            "obsessed",
+            "off-key",
+            "offstage",
+            "overriding"
+          ]
+        },
+        "pos": {
+          "count": 29,
+          "samples": [
+            "affordable",
+            "aquifer",
+            "befuddlement",
+            "discography",
+            "discretionary",
+            "effluvia",
+            "extremist",
+            "factorable",
+            "genome",
+            "glitch",
+            "gregariousness",
+            "gusher",
+            "heavy-handedness",
+            "infliction",
+            "interdisciplinary",
+            "maculated",
+            "misrepresentation",
+            "orthodontics",
+            "overriding",
+            "peery",
+            "pharisaic",
+            "riven",
+            "shiftiness",
+            "spackle",
+            "supplicant",
+            "unidimensional",
+            "unjustified",
+            "unsubstantiated",
+            "unthreatening"
+          ]
+        },
+        "example": {
+          "count": 7485,
+          "samples": [
+            "abandon",
+            "abase",
+            "abash",
+            "abate",
+            "abbreviate",
+            "abdicate",
+            "abduct",
+            "aberrant",
+            "aberration",
+            "abet",
+            "abeyance",
+            "abhor",
+            "abhorrent",
+            "abide",
+            "abject",
+            "abjure",
+            "ablution",
+            "abnegate",
+            "abnegation",
+            "abolish",
+            "abolition",
+            "abominate",
+            "aboriginal",
+            "abortive",
+            "abound",
+            "aboveboard",
+            "abrade",
+            "abrasion",
+            "abrasive",
+            "abreast",
+            "abridge",
+            "abrogate",
+            "abrupt",
+            "abscission",
+            "abscond",
+            "absenteeism",
+            "absolute",
+            "absolve",
+            "absorb",
+            "abstain",
+            "abstemious",
+            "abstention",
+            "abstentious",
+            "abstinent",
+            "abstract",
+            "abstruse",
+            "absurd",
+            "abundance",
+            "abundant",
+            "abuse"
+          ]
+        },
+        "example_zh": {
+          "count": 7485,
+          "samples": [
+            "abandon",
+            "abase",
+            "abash",
+            "abate",
+            "abbreviate",
+            "abdicate",
+            "abduct",
+            "aberrant",
+            "aberration",
+            "abet",
+            "abeyance",
+            "abhor",
+            "abhorrent",
+            "abide",
+            "abject",
+            "abjure",
+            "ablution",
+            "abnegate",
+            "abnegation",
+            "abolish",
+            "abolition",
+            "abominate",
+            "aboriginal",
+            "abortive",
+            "abound",
+            "aboveboard",
+            "abrade",
+            "abrasion",
+            "abrasive",
+            "abreast",
+            "abridge",
+            "abrogate",
+            "abrupt",
+            "abscission",
+            "abscond",
+            "absenteeism",
+            "absolute",
+            "absolve",
+            "absorb",
+            "abstain",
+            "abstemious",
+            "abstention",
+            "abstentious",
+            "abstinent",
+            "abstract",
+            "abstruse",
+            "absurd",
+            "abundance",
+            "abundant",
+            "abuse"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 2551,
+      "tagged_meanings": 4,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 5388
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 1291
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 1226
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 869
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 630
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 513
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 303
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 293
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 122
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 104
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 61
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 33
+        },
+        {
+          "character": "ɪ",
+          "codepoint": "U+026A",
+          "occurrences": 23
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 21
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 12
+        },
+        {
+          "character": "ˈ",
+          "codepoint": "U+02C8",
+          "occurrences": 9
+        },
+        {
+          "character": "ˌ",
+          "codepoint": "U+02CC",
+          "occurrences": 8
+        },
+        {
+          "character": "ʊ",
+          "codepoint": "U+028A",
+          "occurrences": 2
+        },
+        {
+          "character": "ɜ",
+          "codepoint": "U+025C",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 2383
+        },
+        {
+          "value": "a.",
+          "count": 1673
+        },
+        {
+          "value": "vt.",
+          "count": 608
+        },
+        {
+          "value": "n./vt.",
+          "count": 415
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 306
+        },
+        {
+          "value": "n./a.",
+          "count": 279
+        },
+        {
+          "value": "vt./vi.",
+          "count": 251
+        },
+        {
+          "value": "a./n.",
+          "count": 239
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 165
+        },
+        {
+          "value": "n./v.",
+          "count": 157
+        },
+        {
+          "value": "v.",
+          "count": 143
+        },
+        {
+          "value": "n./vi.",
+          "count": 96
+        },
+        {
+          "value": "vi.",
+          "count": 90
+        },
+        {
+          "value": "vi./vt.",
+          "count": 70
+        },
+        {
+          "value": "vt./n.",
+          "count": 60
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 57
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 41
+        },
+        {
+          "value": "v./n.",
+          "count": 37
+        },
+        {
+          "value": "vi./n.",
+          "count": 32
+        },
+        {
+          "value": "a./vt.",
+          "count": 31
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 24
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 23
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 20
+        },
+        {
+          "value": "a./adv.",
+          "count": 19
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 19
+        },
+        {
+          "value": "vt./a.",
+          "count": 18
+        },
+        {
+          "value": "adv.",
+          "count": 16
+        },
+        {
+          "value": "n./a./v.",
+          "count": 15
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 14
+        },
+        {
+          "value": "a./v.",
+          "count": 10
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 10
+        },
+        {
+          "value": "a./n./vt.",
+          "count": 9
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 9
+        },
+        {
+          "value": "pl.",
+          "count": 7
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 7
+        },
+        {
+          "value": "vt./vi./a.",
+          "count": 6
+        },
+        {
+          "value": "v./a.",
+          "count": 6
+        },
+        {
+          "value": "n./vi./vt./a.",
+          "count": 6
+        },
+        {
+          "value": "n./v./a.",
+          "count": 5
+        },
+        {
+          "value": "n./a./adv./vt.",
+          "count": 5
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 5689,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 5689
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "kaoyan_core.json",
+      "id": "kaoyan_core",
+      "display_name": "考研英语核心词汇",
+      "version": 3,
+      "record_count": 4787,
+      "sha256": "842faa1927b5b8813786fe1eed4e48117807c2393dd3f061f9ff572f5c64c984",
+      "source_bytes": 1848087,
+      "unique_exact_headwords": 4787,
+      "unique_casefolded_headwords": 4787,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 7,
+          "samples": [
+            "axe",
+            "cosy",
+            "credentials",
+            "cyberspace",
+            "emerging",
+            "laptop",
+            "muted"
+          ]
+        },
+        "pos": {
+          "count": 4,
+          "samples": [
+            "bipedal",
+            "cyberspace",
+            "emerging",
+            "laptop"
+          ]
+        },
+        "example": {
+          "count": 4787,
+          "samples": [
+            "abandon",
+            "abdomen",
+            "abide",
+            "ability",
+            "abnormal",
+            "aboard",
+            "abolish",
+            "abound",
+            "abrupt",
+            "absence",
+            "absent",
+            "absolute",
+            "absorb",
+            "abstract",
+            "absurd",
+            "abundance",
+            "abundant",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "accent",
+            "accept",
+            "acceptance",
+            "access",
+            "accessory",
+            "accident",
+            "accidental",
+            "acclaim",
+            "accommodate",
+            "accommodation",
+            "accompany",
+            "accomplish",
+            "accord",
+            "accordance",
+            "accordingly",
+            "account",
+            "accountant",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustom",
+            "accustomed",
+            "ache",
+            "achieve",
+            "acid",
+            "acknowledge",
+            "acquaint",
+            "acquaintance"
+          ]
+        },
+        "example_zh": {
+          "count": 4787,
+          "samples": [
+            "abandon",
+            "abdomen",
+            "abide",
+            "ability",
+            "abnormal",
+            "aboard",
+            "abolish",
+            "abound",
+            "abrupt",
+            "absence",
+            "absent",
+            "absolute",
+            "absorb",
+            "abstract",
+            "absurd",
+            "abundance",
+            "abundant",
+            "abuse",
+            "academic",
+            "academy",
+            "accelerate",
+            "accent",
+            "accept",
+            "acceptance",
+            "access",
+            "accessory",
+            "accident",
+            "accidental",
+            "acclaim",
+            "accommodate",
+            "accommodation",
+            "accompany",
+            "accomplish",
+            "accord",
+            "accordance",
+            "accordingly",
+            "account",
+            "accountant",
+            "accumulate",
+            "accuracy",
+            "accurate",
+            "accuse",
+            "accustom",
+            "accustomed",
+            "ache",
+            "achieve",
+            "acid",
+            "acknowledge",
+            "acquaint",
+            "acquaintance"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 2332,
+      "tagged_meanings": 0,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 3124
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 735
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 647
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 565
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 330
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 285
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 165
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 148
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 99
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 67
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 32
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 12
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 3
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 1441
+        },
+        {
+          "value": "a.",
+          "count": 561
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 440
+        },
+        {
+          "value": "n./vt.",
+          "count": 373
+        },
+        {
+          "value": "n./a.",
+          "count": 275
+        },
+        {
+          "value": "vt.",
+          "count": 242
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 205
+        },
+        {
+          "value": "vt./vi.",
+          "count": 202
+        },
+        {
+          "value": "n./v.",
+          "count": 127
+        },
+        {
+          "value": "a./n.",
+          "count": 102
+        },
+        {
+          "value": "v.",
+          "count": 81
+        },
+        {
+          "value": "n./vi.",
+          "count": 73
+        },
+        {
+          "value": "adv.",
+          "count": 68
+        },
+        {
+          "value": "vi.",
+          "count": 46
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 46
+        },
+        {
+          "value": "vi./vt.",
+          "count": 43
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 38
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 27
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 24
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 22
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 22
+        },
+        {
+          "value": "vt./n.",
+          "count": 21
+        },
+        {
+          "value": "a./adv.",
+          "count": 21
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 21
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 18
+        },
+        {
+          "value": "a./vt.",
+          "count": 17
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 17
+        },
+        {
+          "value": "n./a./v.",
+          "count": 15
+        },
+        {
+          "value": "v./n.",
+          "count": 12
+        },
+        {
+          "value": "n./vi./vt./a.",
+          "count": 8
+        },
+        {
+          "value": "prep.",
+          "count": 8
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 8
+        },
+        {
+          "value": "a./adv./n.",
+          "count": 7
+        },
+        {
+          "value": "pron.",
+          "count": 6
+        },
+        {
+          "value": "a./vi./vt.",
+          "count": 6
+        },
+        {
+          "value": "n./adv.",
+          "count": 5
+        },
+        {
+          "value": "n./a./adv./vt.",
+          "count": 5
+        },
+        {
+          "value": "a./n./adv.",
+          "count": 5
+        },
+        {
+          "value": "n./v./a.",
+          "count": 5
+        },
+        {
+          "value": "vt./vi./n./a.",
+          "count": 5
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 1281,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 1281
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "sat_core.json",
+      "id": "sat_core",
+      "display_name": "SAT 核心词汇",
+      "version": 3,
+      "record_count": 4471,
+      "sha256": "c89826d38c459a43b180d6e0201a5152674d20c102b9c3bc04823dfab26e4083",
+      "source_bytes": 1600842,
+      "unique_exact_headwords": 4471,
+      "unique_casefolded_headwords": 4471,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 44,
+          "samples": [
+            "consistently",
+            "emerging",
+            "positively",
+            "routinely",
+            "ironically",
+            "narrator",
+            "predominantly",
+            "specified",
+            "affordable",
+            "specialized",
+            "competing",
+            "exceptionally",
+            "consultancy",
+            "committed",
+            "obsessed",
+            "genetically",
+            "accompanying",
+            "sunglasses",
+            "axe",
+            "sprawling",
+            "troubling",
+            "packed",
+            "astonished",
+            "sheltered",
+            "intentionally",
+            "consciously",
+            "prescribed",
+            "instinctively",
+            "competitiveness",
+            "automated",
+            "indefinitely",
+            "vividly",
+            "notoriously",
+            "firework",
+            "spontaneously",
+            "intellectually",
+            "pioneering",
+            "muted",
+            "shattered",
+            "credentials",
+            "recurring",
+            "paradoxically",
+            "fleeting",
+            "overriding"
+          ]
+        },
+        "pos": {
+          "count": 14,
+          "samples": [
+            "funding",
+            "emerging",
+            "affordable",
+            "expanding",
+            "alas",
+            "shifting",
+            "genome",
+            "rainforest",
+            "extremist",
+            "competitiveness",
+            "discretionary",
+            "interdisciplinary",
+            "recurring",
+            "overriding"
+          ]
+        },
+        "example": {
+          "count": 4471,
+          "samples": [
+            "lot",
+            "republican",
+            "billion",
+            "administration",
+            "defense",
+            "behavior",
+            "refer",
+            "provision",
+            "prime",
+            "democratic",
+            "democrat",
+            "involved",
+            "species",
+            "mission",
+            "participant",
+            "troop",
+            "researcher",
+            "assessment",
+            "fig",
+            "reporter",
+            "leadership",
+            "folk",
+            "critic",
+            "legislation",
+            "baseball",
+            "native",
+            "perspective",
+            "neighbor",
+            "voter",
+            "learning",
+            "finding",
+            "participate",
+            "assess",
+            "consist",
+            "asset",
+            "democracy",
+            "theater",
+            "ought",
+            "nod",
+            "enterprise",
+            "corporate",
+            "assembly",
+            "athlete",
+            "settlement",
+            "undertake",
+            "module",
+            "supreme",
+            "poll",
+            "solicitor",
+            "component"
+          ]
+        },
+        "example_zh": {
+          "count": 4471,
+          "samples": [
+            "lot",
+            "republican",
+            "billion",
+            "administration",
+            "defense",
+            "behavior",
+            "refer",
+            "provision",
+            "prime",
+            "democratic",
+            "democrat",
+            "involved",
+            "species",
+            "mission",
+            "participant",
+            "troop",
+            "researcher",
+            "assessment",
+            "fig",
+            "reporter",
+            "leadership",
+            "folk",
+            "critic",
+            "legislation",
+            "baseball",
+            "native",
+            "perspective",
+            "neighbor",
+            "voter",
+            "learning",
+            "finding",
+            "participate",
+            "assess",
+            "consist",
+            "asset",
+            "democracy",
+            "theater",
+            "ought",
+            "nod",
+            "enterprise",
+            "corporate",
+            "assembly",
+            "athlete",
+            "settlement",
+            "undertake",
+            "module",
+            "supreme",
+            "poll",
+            "solicitor",
+            "component"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 1633,
+      "tagged_meanings": 1,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 3248
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 707
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 660
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 607
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 341
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 288
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 188
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 179
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 95
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 50
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 34
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 14
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 5
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 3
+        },
+        {
+          "character": "ɪ",
+          "codepoint": "U+026A",
+          "occurrences": 3
+        },
+        {
+          "character": "ˈ",
+          "codepoint": "U+02C8",
+          "occurrences": 2
+        },
+        {
+          "character": "ɜ",
+          "codepoint": "U+025C",
+          "occurrences": 1
+        },
+        {
+          "character": "ˌ",
+          "codepoint": "U+02CC",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 1708
+        },
+        {
+          "value": "a.",
+          "count": 704
+        },
+        {
+          "value": "n./vt.",
+          "count": 271
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 235
+        },
+        {
+          "value": "vt.",
+          "count": 233
+        },
+        {
+          "value": "n./a.",
+          "count": 216
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 155
+        },
+        {
+          "value": "vt./vi.",
+          "count": 134
+        },
+        {
+          "value": "a./n.",
+          "count": 110
+        },
+        {
+          "value": "n./v.",
+          "count": 106
+        },
+        {
+          "value": "adv.",
+          "count": 90
+        },
+        {
+          "value": "n./vi.",
+          "count": 64
+        },
+        {
+          "value": "v.",
+          "count": 49
+        },
+        {
+          "value": "vi./vt.",
+          "count": 40
+        },
+        {
+          "value": "vi.",
+          "count": 36
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 21
+        },
+        {
+          "value": "vt./n.",
+          "count": 20
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 18
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 17
+        },
+        {
+          "value": "a./adv.",
+          "count": 17
+        },
+        {
+          "value": "a./vt.",
+          "count": 16
+        },
+        {
+          "value": "v./n.",
+          "count": 14
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 13
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 12
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 11
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 11
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 10
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 10
+        },
+        {
+          "value": "n./a./v.",
+          "count": 9
+        },
+        {
+          "value": "vi./n.",
+          "count": 8
+        },
+        {
+          "value": "n./v./a.",
+          "count": 5
+        },
+        {
+          "value": "a./n./vt.",
+          "count": 5
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 5
+        },
+        {
+          "value": "num.",
+          "count": 4
+        },
+        {
+          "value": "a./vt./n.",
+          "count": 4
+        },
+        {
+          "value": "n./a./adv./vt.",
+          "count": 4
+        },
+        {
+          "value": "pl.",
+          "count": 3
+        },
+        {
+          "value": "vt./vi./n./a.",
+          "count": 3
+        },
+        {
+          "value": "vt./vi./a.",
+          "count": 3
+        },
+        {
+          "value": "n./a./adv./vi.",
+          "count": 3
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 2195,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 2195
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "gmat_core.json",
+      "id": "gmat_core",
+      "display_name": "GMAT 学术词汇参考",
+      "version": 3,
+      "record_count": 2996,
+      "sha256": "3b2a52d8e8f0bb1bd3c00d740297e57dd26fe2e65d87935a751e03a5c67d8516",
+      "source_bytes": 1047298,
+      "unique_exact_headwords": 2996,
+      "unique_casefolded_headwords": 2996,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 13,
+          "samples": [
+            "affordable",
+            "specialized",
+            "committed",
+            "obsessed",
+            "sprawling",
+            "packed",
+            "muted",
+            "shattered",
+            "fleeting",
+            "overriding",
+            "stranded",
+            "restored",
+            "muffled"
+          ]
+        },
+        "pos": {
+          "count": 6,
+          "samples": [
+            "affordable",
+            "genome",
+            "extremist",
+            "discretionary",
+            "interdisciplinary",
+            "overriding"
+          ]
+        },
+        "example": {
+          "count": 2996,
+          "samples": [
+            "lot",
+            "defense",
+            "provision",
+            "prime",
+            "assessment",
+            "fig",
+            "critic",
+            "legislation",
+            "perspective",
+            "assess",
+            "asset",
+            "enterprise",
+            "corporate",
+            "supreme",
+            "poll",
+            "component",
+            "expenditure",
+            "treaty",
+            "revenue",
+            "assumption",
+            "curriculum",
+            "ethnic",
+            "catholic",
+            "deputy",
+            "eliminate",
+            "regime",
+            "distinction",
+            "perception",
+            "mechanism",
+            "clause",
+            "championship",
+            "defendant",
+            "liability",
+            "cite",
+            "champion",
+            "multiple",
+            "harry",
+            "faculty",
+            "tenant",
+            "formation",
+            "transaction",
+            "dispute",
+            "interaction",
+            "depression",
+            "incorporate",
+            "subsequent",
+            "mill",
+            "agenda",
+            "premise",
+            "constitution"
+          ]
+        },
+        "example_zh": {
+          "count": 2996,
+          "samples": [
+            "lot",
+            "defense",
+            "provision",
+            "prime",
+            "assessment",
+            "fig",
+            "critic",
+            "legislation",
+            "perspective",
+            "assess",
+            "asset",
+            "enterprise",
+            "corporate",
+            "supreme",
+            "poll",
+            "component",
+            "expenditure",
+            "treaty",
+            "revenue",
+            "assumption",
+            "curriculum",
+            "ethnic",
+            "catholic",
+            "deputy",
+            "eliminate",
+            "regime",
+            "distinction",
+            "perception",
+            "mechanism",
+            "clause",
+            "championship",
+            "defendant",
+            "liability",
+            "cite",
+            "champion",
+            "multiple",
+            "harry",
+            "faculty",
+            "tenant",
+            "formation",
+            "transaction",
+            "dispute",
+            "interaction",
+            "depression",
+            "incorporate",
+            "subsequent",
+            "mill",
+            "agenda",
+            "premise",
+            "constitution"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 1,
+        "samples": [
+          {
+            "word": "reign",
+            "duplicated_segments": [
+              "当政"
+            ]
+          }
+        ]
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 1256,
+      "tagged_meanings": 1,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 2077
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 492
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 437
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 341
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 220
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 216
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 135
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 96
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 50
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 24
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 23
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 9
+        },
+        {
+          "character": "ə",
+          "codepoint": "U+0259",
+          "occurrences": 3
+        },
+        {
+          "character": "ɪ",
+          "codepoint": "U+026A",
+          "occurrences": 2
+        },
+        {
+          "character": "ˈ",
+          "codepoint": "U+02C8",
+          "occurrences": 2
+        },
+        {
+          "character": "ɜ",
+          "codepoint": "U+025C",
+          "occurrences": 1
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 1
+        },
+        {
+          "character": "ˌ",
+          "codepoint": "U+02CC",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n.",
+          "count": 962
+        },
+        {
+          "value": "a.",
+          "count": 473
+        },
+        {
+          "value": "vt.",
+          "count": 221
+        },
+        {
+          "value": "n./vt.",
+          "count": 219
+        },
+        {
+          "value": "n./vt./vi.",
+          "count": 179
+        },
+        {
+          "value": "n./a.",
+          "count": 135
+        },
+        {
+          "value": "n./vi./vt.",
+          "count": 114
+        },
+        {
+          "value": "vt./vi.",
+          "count": 113
+        },
+        {
+          "value": "a./n.",
+          "count": 92
+        },
+        {
+          "value": "n./v.",
+          "count": 83
+        },
+        {
+          "value": "v.",
+          "count": 45
+        },
+        {
+          "value": "n./vi.",
+          "count": 43
+        },
+        {
+          "value": "vi./vt.",
+          "count": 38
+        },
+        {
+          "value": "vt./vi./n.",
+          "count": 27
+        },
+        {
+          "value": "vi.",
+          "count": 26
+        },
+        {
+          "value": "vt./n.",
+          "count": 23
+        },
+        {
+          "value": "vi./vt./n.",
+          "count": 18
+        },
+        {
+          "value": "a./vt.",
+          "count": 15
+        },
+        {
+          "value": "a./vt./vi.",
+          "count": 12
+        },
+        {
+          "value": "n./a./vt.",
+          "count": 12
+        },
+        {
+          "value": "v./n.",
+          "count": 12
+        },
+        {
+          "value": "n./vt./vi./a.",
+          "count": 11
+        },
+        {
+          "value": "vi./n.",
+          "count": 10
+        },
+        {
+          "value": "n./a./vi./vt.",
+          "count": 9
+        },
+        {
+          "value": "n./a./vt./vi.",
+          "count": 8
+        },
+        {
+          "value": "n./vt./a.",
+          "count": 7
+        },
+        {
+          "value": "n./a./v.",
+          "count": 5
+        },
+        {
+          "value": "adv.",
+          "count": 5
+        },
+        {
+          "value": "n./a./vi.",
+          "count": 5
+        },
+        {
+          "value": "a./v.",
+          "count": 5
+        },
+        {
+          "value": "a./adv.",
+          "count": 5
+        },
+        {
+          "value": "n./a./adv.",
+          "count": 4
+        },
+        {
+          "value": "a./n./vt.",
+          "count": 4
+        },
+        {
+          "value": "vt./a.",
+          "count": 4
+        },
+        {
+          "value": "n./vi./vt./a.",
+          "count": 3
+        },
+        {
+          "value": "vt./vi./n./a.",
+          "count": 3
+        },
+        {
+          "value": "n./v./a.",
+          "count": 3
+        },
+        {
+          "value": "a./vt./n.",
+          "count": 3
+        },
+        {
+          "value": "a./vt./vi./adv.",
+          "count": 3
+        },
+        {
+          "value": "pl.",
+          "count": 2
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 1844,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 1844
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    },
+    {
+      "filename": "ngsl_nawl_core_3000.json",
+      "id": "ngsl_nawl_core_3000",
+      "display_name": "通用核心词汇（NGSL + NAWL）",
+      "version": 3,
+      "record_count": 3000,
+      "sha256": "f31d0df4cdb272c006b6e405e59faa8ff6fa69d1c8c79de61b785c9c8c650d63",
+      "source_bytes": 1223539,
+      "unique_exact_headwords": 3000,
+      "unique_casefolded_headwords": 3000,
+      "missing": {
+        "word": {
+          "count": 0,
+          "samples": []
+        },
+        "meaning": {
+          "count": 0,
+          "samples": []
+        },
+        "phonetic": {
+          "count": 32,
+          "samples": [
+            "i",
+            "unclear",
+            "significantly",
+            "voter",
+            "online",
+            "manufacturer",
+            "supplier",
+            "virtually",
+            "adviser",
+            "bloody",
+            "buyer",
+            "publisher",
+            "cooperation",
+            "maker",
+            "pro",
+            "liability",
+            "surprisingly",
+            "lover",
+            "server",
+            "gently",
+            "faithfully",
+            "holder",
+            "alright",
+            "applause",
+            "technically",
+            "ex",
+            "nicely",
+            "amongst",
+            "physically",
+            "tech",
+            "tricky",
+            "mole"
+          ]
+        },
+        "pos": {
+          "count": 27,
+          "samples": [
+            "unclear",
+            "voter",
+            "manufacturer",
+            "supplier",
+            "virtually",
+            "adviser",
+            "bloody",
+            "buyer",
+            "publisher",
+            "cooperation",
+            "maker",
+            "liability",
+            "surprisingly",
+            "lover",
+            "server",
+            "gently",
+            "faithfully",
+            "holder",
+            "applause",
+            "technically",
+            "ex",
+            "nicely",
+            "amongst",
+            "physically",
+            "tech",
+            "tricky",
+            "mole"
+          ]
+        },
+        "example": {
+          "count": 3000,
+          "samples": [
+            "the",
+            "be",
+            "and",
+            "of",
+            "to",
+            "a",
+            "in",
+            "have",
+            "it",
+            "you",
+            "he",
+            "for",
+            "they",
+            "not",
+            "that",
+            "we",
+            "on",
+            "with",
+            "this",
+            "i",
+            "do",
+            "as",
+            "at",
+            "she",
+            "but",
+            "from",
+            "by",
+            "will",
+            "or",
+            "say",
+            "go",
+            "so",
+            "all",
+            "if",
+            "one",
+            "would",
+            "about",
+            "can",
+            "which",
+            "there",
+            "know",
+            "more",
+            "get",
+            "who",
+            "like",
+            "when",
+            "think",
+            "make",
+            "time",
+            "see"
+          ]
+        },
+        "example_zh": {
+          "count": 3000,
+          "samples": [
+            "the",
+            "be",
+            "and",
+            "of",
+            "to",
+            "a",
+            "in",
+            "have",
+            "it",
+            "you",
+            "he",
+            "for",
+            "they",
+            "not",
+            "that",
+            "we",
+            "on",
+            "with",
+            "this",
+            "i",
+            "do",
+            "as",
+            "at",
+            "she",
+            "but",
+            "from",
+            "by",
+            "will",
+            "or",
+            "say",
+            "go",
+            "so",
+            "all",
+            "if",
+            "one",
+            "would",
+            "about",
+            "can",
+            "which",
+            "there",
+            "know",
+            "more",
+            "get",
+            "who",
+            "like",
+            "when",
+            "think",
+            "make",
+            "time",
+            "see"
+          ]
+        }
+      },
+      "field_type_errors": [],
+      "exact_duplicates": [],
+      "casefold_duplicates": [],
+      "word_whitespace_issues": [],
+      "control_character_issues": [],
+      "placeholder_meanings": [],
+      "duplicate_meaning_segments": {
+        "count": 0,
+        "samples": []
+      },
+      "multiple_space_meanings": {
+        "count": 0,
+        "samples": []
+      },
+      "multiline_meanings": 1662,
+      "tagged_meanings": 0,
+      "phonetic_not_slash_delimited": [],
+      "phonetic_non_ascii_symbols": [
+        {
+          "character": "ә",
+          "codepoint": "U+04D9",
+          "occurrences": 1783
+        },
+        {
+          "character": "ɒ",
+          "codepoint": "U+0252",
+          "occurrences": 404
+        },
+        {
+          "character": "ʃ",
+          "codepoint": "U+0283",
+          "occurrences": 371
+        },
+        {
+          "character": "æ",
+          "codepoint": "U+00E6",
+          "occurrences": 312
+        },
+        {
+          "character": "ʌ",
+          "codepoint": "U+028C",
+          "occurrences": 212
+        },
+        {
+          "character": "ʒ",
+          "codepoint": "U+0292",
+          "occurrences": 162
+        },
+        {
+          "character": "ɑ",
+          "codepoint": "U+0251",
+          "occurrences": 101
+        },
+        {
+          "character": "θ",
+          "codepoint": "U+03B8",
+          "occurrences": 69
+        },
+        {
+          "character": "ŋ",
+          "codepoint": "U+014B",
+          "occurrences": 66
+        },
+        {
+          "character": "є",
+          "codepoint": "U+0454",
+          "occurrences": 52
+        },
+        {
+          "character": "ð",
+          "codepoint": "U+00F0",
+          "occurrences": 42
+        },
+        {
+          "character": "ɔ",
+          "codepoint": "U+0254",
+          "occurrences": 7
+        },
+        {
+          "character": "ɡ",
+          "codepoint": "U+0261",
+          "occurrences": 1
+        }
+      ],
+      "pos_value_counts": [
+        {
+          "value": "n./v.",
+          "count": 824
+        },
+        {
+          "value": "n.",
+          "count": 728
+        },
+        {
+          "value": "v.",
+          "count": 284
+        },
+        {
+          "value": "adj.",
+          "count": 202
+        },
+        {
+          "value": "n./adj.",
+          "count": 165
+        },
+        {
+          "value": "adv.",
+          "count": 147
+        },
+        {
+          "value": "n./adj./v.",
+          "count": 97
+        },
+        {
+          "value": "v./n.",
+          "count": 57
+        },
+        {
+          "value": "n./v./adj.",
+          "count": 54
+        },
+        {
+          "value": "adj./n.",
+          "count": 46
+        },
+        {
+          "value": "adj./adv.",
+          "count": 30
+        },
+        {
+          "value": "number",
+          "count": 30
+        },
+        {
+          "value": "n./adj./adv.",
+          "count": 26
+        },
+        {
+          "value": "pron.",
+          "count": 23
+        },
+        {
+          "value": "prep.",
+          "count": 15
+        },
+        {
+          "value": "adj./v.",
+          "count": 13
+        },
+        {
+          "value": "adj./adv./n.",
+          "count": 12
+        },
+        {
+          "value": "n./adj./adv./v.",
+          "count": 10
+        },
+        {
+          "value": "n./adj./v./adv.",
+          "count": 10
+        },
+        {
+          "value": "n./adv.",
+          "count": 9
+        },
+        {
+          "value": "prep./adv.",
+          "count": 8
+        },
+        {
+          "value": "adj./v./n.",
+          "count": 8
+        },
+        {
+          "value": "conj.",
+          "count": 7
+        },
+        {
+          "value": "adj./n./adv.",
+          "count": 7
+        },
+        {
+          "value": "v./n./adj.",
+          "count": 6
+        },
+        {
+          "value": "adj./v./adv./n.",
+          "count": 5
+        },
+        {
+          "value": "adj./v./adv.",
+          "count": 5
+        },
+        {
+          "value": "adv./conj.",
+          "count": 5
+        },
+        {
+          "value": "adv./prep.",
+          "count": 5
+        },
+        {
+          "value": "adj./n./v.",
+          "count": 5
+        },
+        {
+          "value": "auxiliary v.",
+          "count": 4
+        },
+        {
+          "value": "adj./pron.",
+          "count": 4
+        },
+        {
+          "value": "adv./n.",
+          "count": 4
+        },
+        {
+          "value": "adj./adv./n./v.",
+          "count": 4
+        },
+        {
+          "value": "pron./n.",
+          "count": 3
+        },
+        {
+          "value": "prep./conj./adv.",
+          "count": 3
+        },
+        {
+          "value": "adj./adv./prep.",
+          "count": 3
+        },
+        {
+          "value": "n./auxiliary v.",
+          "count": 3
+        },
+        {
+          "value": "article",
+          "count": 2
+        },
+        {
+          "value": "prep./conj.",
+          "count": 2
+        }
+      ],
+      "frequency": {
+        "negative_sentinel_count": 331,
+        "missing_or_non_numeric_count": 0,
+        "rank_missing_count": 331
+      },
+      "importance_missing_count": 0,
+      "structural_errors": []
+    }
+  ],
+  "interpretation": {
+    "cross_pack_overlap": "Expected for overlapping curriculum and exam reference lists; do not merge or delete automatically.",
+    "missing_phonetic_pos": "Reported as coverage gaps, not automatic data corruption; enrich only with traceable, compatible sources.",
+    "phonetic_symbols": "Non-ASCII pronunciation symbols are inventoried for source-level review; the audit does not rewrite IPA or infer that every symbol is invalid.",
+    "meaning_segments": "Repeated segments and repeated spaces are review candidates; preserve different senses and grammatical labels unless manually verified.",
+    "frequency_negative": "Negative corpus_frequency is a deliberate unavailable-data sentinel, not a frequency of zero."
+  }
+}

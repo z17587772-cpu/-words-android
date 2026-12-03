@@ -1,0 +1,470 @@
+name: Validate listening module PR (APK packaging paused)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/listening-pr-check.yml'
+      - 'wordbooks/**'
+      - 'tools/**'
+      - 'README.md'
+      - 'android/PROJECT_STATUS.txt'
+      - 'LISTENING_*.md'
+  push:
+    branches: [feature/listening-mvp]
+    paths:
+      - 'android/**'
+      - '.github/workflows/listening-pr-check.yml'
+      - 'wordbooks/**'
+      - 'tools/**'
+      - 'README.md'
+      - 'android/PROJECT_STATUS.txt'
+      - 'LISTENING_*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: listening-pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  listening-validation:
+    name: Validate listening module and database migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install content pipeline test dependencies
+        run: python -m pip install -r tools/content_pipeline/requirements.txt
+
+      - name: Test deterministic wordbook audit
+        run: python -m unittest discover -s tools -p 'test_audit_wordbooks.py' -v
+
+      - name: Regenerate tracked wordbook quality reports on the development branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/listening-mvp'
+        run: python tools/audit_wordbooks.py --write
+
+      - name: Upload generated wordbook audit report (not an APK)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/listening-mvp'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordbook-quality-audit-${{ github.run_number }}
+          path: wordbooks/audit/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Commit refreshed audit reports to the development branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/listening-mvp'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wordbooks/audit/quality-report.json wordbooks/audit/quality-report.md
+          if git diff --cached --quiet; then
+            echo "Wordbook audit reports are already current."
+            exit 0
+          fi
+          git commit -m "data(audit): refresh generated wordbook quality reports [skip ci]"
+          git push origin "HEAD:${GITHUB_REF}"
+
+      - name: Verify committed wordbook quality report
+        run: python tools/audit_wordbooks.py --check
+
+      - name: Test continuous content discovery and signed catalog publishing
+        run: python -m unittest discover -s tools/content_pipeline -p 'test_*.py' -v
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install Android SDK platform and build tools
+        run: sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Sync complete wordbook catalog into Android assets
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import shutil
+          from pathlib import Path
+
+          source = Path("wordbooks")
+          target = Path("android/app/src/main/assets/books")
+          expected = {
+              "gaokao_standard_2025.json": ("gaokao_standard_2025", 3097),
+              "highschool_extension_3743.json": ("highschool_extension_3743", 3743),
+              "cet4_core.json": ("cet4_core", 3815),
+              "cet6_core.json": ("cet6_core", 5371),
+              "ielts_core.json": ("ielts_core", 4974),
+              "toefl_core.json": ("toefl_core", 6959),
+              "gre_core.json": ("gre_core", 7485),
+              "kaoyan_core.json": ("kaoyan_core", 4787),
+              "sat_core.json": ("sat_core", 4471),
+              "gmat_core.json": ("gmat_core", 2996),
+              "ngsl_nawl_core_3000.json": ("ngsl_nawl_core_3000", 3000),
+          }
+          target.mkdir(parents=True, exist_ok=True)
+          missing = sorted(set(expected) - {p.name for p in source.glob("*.json")})
+          if missing:
+              raise SystemExit(f"Missing source wordbooks: {missing}")
+
+          for stale in target.glob("*.json"):
+              if stale.name not in expected:
+                  stale.unlink()
+
+          for filename, (expected_id, expected_count) in expected.items():
+              src = source / filename
+              payload = json.loads(src.read_text(encoding="utf-8"))
+              words = payload.get("words")
+              if payload.get("id") != expected_id:
+                  raise SystemExit(f"{filename}: unexpected pack id {payload.get('id')!r}")
+              if not isinstance(words, list) or len(words) != expected_count:
+                  raise SystemExit(f"{filename}: expected {expected_count} entries, got {len(words) if isinstance(words, list) else 'invalid'}")
+              if any(not isinstance(row, dict) or not row.get("word") or not row.get("meaning") for row in words):
+                  raise SystemExit(f"{filename}: word/meaning field is missing")
+              shutil.copy2(src, target / filename)
+              source_hash = hashlib.sha256(src.read_bytes()).hexdigest()
+              target_hash = hashlib.sha256((target / filename).read_bytes()).hexdigest()
+              if source_hash != target_hash:
+                  raise SystemExit(f"{filename}: asset copy checksum mismatch")
+              print(f"SYNCED {filename}: {len(words)} words sha256={source_hash}")
+
+          print(f"Wordbook catalog synchronized: {len(expected)} packs.")
+          PY
+
+      - name: Validate bundled wordbook assets
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("android/app/src/main/assets/books")
+          packs = sorted(root.glob("*.json"))
+          if not packs:
+              raise SystemExit("No bundled wordbook JSON files found")
+          for path in packs:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              words = data.get("words", [])
+              if not words:
+                  raise SystemExit(f"{path.name}: empty word list")
+              if not all(item.get("word") and item.get("meaning") for item in words):
+                  raise SystemExit(f"{path.name}: missing word or meaning")
+          print(f"Validated {len(packs)} bundled wordbooks.")
+          PY
+
+      - name: Verify blind-listening answer-key boundary
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          models = Path("android/app/src/main/java/com/words/app/ListeningModels.kt").read_text(encoding="utf-8")
+          repository = Path("android/app/src/main/java/com/words/app/ListeningRepository.kt").read_text(encoding="utf-8")
+          activity = Path("android/app/src/main/java/com/words/app/MainActivity.kt").read_text(encoding="utf-8")
+          option = models.split("data class ListeningOption(", 1)[1].split(")", 1)[0]
+          assert "isCorrect" not in option, "UI option model must not expose answer correctness"
+          assert '"SELECT id,content,is_correct FROM listening_choices' not in repository, "Option query leaks answer key"
+          assert "option.isCorrect" not in activity and "selected.isCorrect" not in activity, "Activity must not inspect answer keys"
+          assert "fun recordAnswer(attemptId: Long, questionId: String, choiceId: Long): Boolean" in repository
+          seed = repository.split("fun ensureDemoSeeded()", 1)[1].split("fun getTodayEpisodeId()", 1)[0]
+          assert "listening_daily_assignments" not in seed, "Demo content must not be written as a formal daily assignment"
+          print("Blind-listening answer-key and demo-assignment boundary checks passed.")
+          PY
+
+      - name: Verify content package and playback safety boundaries
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("android/app/src/main/java/com/words/app")
+          validator = (root / "ListeningContentPackageValidator.kt").read_text(encoding="utf-8")
+          integrity = (root / "ListeningAudioIntegrity.kt").read_text(encoding="utf-8")
+          archive = (root / "ListeningPackageArchive.kt").read_text(encoding="utf-8")
+          service = (root / "ListeningPlaybackService.kt").read_text(encoding="utf-8")
+          coordinator = (root / "ListeningPlaybackCoordinator.kt").read_text(encoding="utf-8")
+          database = (root / "WordsDatabase.kt").read_text(encoding="utf-8")
+          importer = (root / "ListeningContentPackageImporter.kt").read_text(encoding="utf-8")
+          repository = (root / "ListeningRepository.kt").read_text(encoding="utf-8")
+          activity = (root / "MainActivity.kt").read_text(encoding="utf-8")
+          migration_test = Path("android/app/src/androidTest/java/com/words/app/WordsDatabaseMigrationTest.kt").read_text(encoding="utf-8")
+          discovery = (root / "ListeningDiscovery.kt").read_text(encoding="utf-8")
+          discovery_repository = (root / "ListeningDiscoveryRepository.kt").read_text(encoding="utf-8")
+          discovery_test = Path("android/app/src/androidTest/java/com/words/app/ListeningDiscoveryTest.kt").read_text(encoding="utf-8")
+          discovery_repository_test = Path("android/app/src/androidTest/java/com/words/app/ListeningDiscoveryRepositoryTest.kt").read_text(encoding="utf-8")
+          resource_automation = (root / "ListeningResourceAutomation.kt").read_text(encoding="utf-8")
+          resource_policy_test = Path("android/app/src/androidTest/java/com/words/app/InternetArchiveMetadataPolicyTest.kt").read_text(encoding="utf-8")
+          resource_reconcile = (root / "ListeningResourceReconciliation.kt").read_text(encoding="utf-8")
+          assert "SUPPORTED_SCHEMA_VERSION = 1" in validator
+          assert "evidence_sentence_id" in validator and "in_app_playback" in validator
+          assert "offline_download" in validator
+          assert "'%,offline_download,%'" in repository
+          assert "MAX_AUDIO_SIZE_BYTES" in validator
+          assert "MessageDigest.getInstance(\"SHA-256\")" in integrity
+          assert "ATOMIC_MOVE" in integrity and "resolveUnderRoot" in integrity
+          assert "MAX_ENTRIES" in archive and "MAX_TOTAL_UNCOMPRESSED_BYTES" in archive
+          assert "Duplicate archive entry" in archive and "deleteRecursively()" in archive
+          assert "CHECKPOINT_INTERVAL_MS = 5_000L" in service
+          assert "checkpointNow()" in service and "setMediaId(episode.id)" in coordinator
+          assert "audio_revision" in database
+          assert "content_revision_id" in database
+          assert "listening_episode_revisions" in database
+          assert "listening_revision_questions" in repository
+          assert "listening_content_packages" in database and "listening_package_episodes" in database
+          assert "class ListeningContentPackageImporter" in importer
+          assert "ExpectedChoice" in importer and "revision_hash" in importer
+          assert "expectedSentenceIds[expected.id]" in importer
+          assert "expectedQuestionIds[expected.id]" in importer
+          assert "metadata.currentRevisionId != expectedRevision" in importer
+          assert "Installed package is incomplete or its immutable audio failed verification" in importer
+          assert "snapshotArchive" in importer and "MAX_ARCHIVE_BYTES" in importer
+          assert "stagingRoot.usableSpace >= archiveBytes + STORAGE_RESERVE_BYTES" in importer
+          assert "extractSafely(input, extractedRoot, STORAGE_RESERVE_BYTES)" in importer
+          assert "minimumFreeBytes <= root.usableSpace - read.toLong()" in archive
+          assert "usableSpace >= requiredAudioBytes + STORAGE_RESERVE_BYTES" in importer
+          assert "synchronized(CONTENT_LOCK)" in importer
+          assert "copyAndVerifyNew" in importer and "recoverOrphanedAudioFiles" in importer
+          assert "Package version already exists with a different archive digest" in importer
+          assert "Package downgrade rejected" in importer
+          assert "listening_package_episodes" in repository
+          assert "attempt.content_revision_id" in repository
+          assert "fun getQuestionsForAttempt" in repository
+          assert "fun getSentencesForAttempt" in repository
+          assert "fun getEpisodeForAttempt" in repository
+          assert "fun getEpisodeForDailyAssignment" in repository
+          assert "getEpisodeForDailyAssignment(java.time.LocalDate.now().toString()" in activity
+          assert "JOIN listening_episode_revisions r" in activity
+          assert "listeningArchiveAssignmentDate = date" in activity
+          assert "fun startAttempt(episodeId: String, assignmentDate: String? = null)" in repository
+          assert "NO NEW COURSE" in activity and "暂无正式新课" in activity
+          assert "体验课说明" in activity and "演示课程" in activity
+          assert "fun getAttemptProgress" in repository and "fun getAttemptAnswer" in repository
+          assert "fun getLatestIncompleteAttempt" in repository and "fun abandonAttempt" in repository
+          assert "getLatestIncompleteAttempt()" in activity
+          assert "fun isKnownPlaybackRevision" in repository
+          assert "store.isKnownPlaybackRevision(mediaId, audioUri, itemRevision, position)" in service
+          assert "fun getAttemptCorrectCount" in repository and "fun updateAttemptStage" in repository
+          assert "restoreListeningAttemptState" in activity and "persistListeningAttemptUiState" in activity
+          assert "transitionListeningStage" in activity and "setDuration(115L)" in activity and "setDuration(220L)" in activity
+          assert "preserveListeningPosition" in activity and "previousScrollY.coerceAtMost(maxScroll)" in activity
+          assert "PathInterpolator(0.4f, 0f, 1f, 1f)" in activity and "PathInterpolator(0.16f, 1f, 0.3f, 1f)" in activity
+          assert "attemptReviewReadsPinnedSnapshotInsteadOfMutableCatalogRows" in migration_test
+          assert "upgradingV7ToV11BackfillsSnapshotsAndPinsExistingAttempts" in migration_test
+          assert "packageImporterIsIdempotentVersionSafeAndPreservesAttemptRevision" in migration_test
+          assert "packageArchivePreservesConfiguredFreeSpaceReserve" in migration_test
+          assert "Idempotent import accepted a tampered immutable question snapshot" in migration_test
+          assert "dailyPlannerRejectsStreamingOnlyLicense" in migration_test
+          assert "getEpisodeForAttempt" in activity and "getQuestionsForAttempt" in activity
+          quiz_screen = activity.split("private fun renderListeningQuiz", 1)[1].split("private fun addListeningSpeedControls", 1)[0]
+          assert "getSentencesForAttempt(listeningAttemptId)" in quiz_screen
+          assert "getSentences(episode.id)" not in quiz_screen
+          review_screen = activity.split("private fun renderListeningReview", 1)[1].split("private fun renderStats", 1)[0]
+          assert "answerReviews.values.count { it.isCorrect }" in review_screen
+          assert "listeningCorrectCount * 100" not in review_screen
+          assert "store.isKnownPlaybackRevision(mediaId, audioUri, itemRevision, position)" in service
+          assert "currentItem.mediaId != id" in coordinator
+          assert "upgradingV6ToV11PreservesAudioRevisionAndSavedPlayback" in migration_test
+          assert "packageImporterCannotPromoteTheSystemTtsDemoToFormalContent" in migration_test
+          assert 'SQLiteOpenHelper(context, "words_local.db", null, 14)' in database
+          assert 'content_sha256' in database and 'shouldInstallPack' in database
+          assert 'sameVersionWordbookContentChangeUpdatesPackAndPreservesLearningHistory' in migration_test
+          assert 'builtInWordbooksSeedAllElevenPacksAndRemainIdempotent' in migration_test
+          assert "createListeningDiscoveryTables(db)" in database
+          assert "listening_discovered_resources" in database and "listening_provider_state" in database
+          assert "ListeningDiscoveryScheduler.schedule(this)" in activity
+          assert "class LibriVoxDiscoveryWorker" in discovery
+          assert "MAX_PAGES_PER_RUN = 5" in discovery and "PAGE_DELAY_MS = 3_000L" in discovery
+          assert "LibriVoxMetadataParser.normalize" in discovery
+          assert "rightsStatus = \"review_required\"" in discovery
+          assert "allowedActions = emptySet()" in discovery
+          assert "fun queueDownload(resourceId: String): Boolean" in discovery_repository
+          assert "candidate.first != \"cleared\"" in discovery_repository
+          assert "offline_download" in discovery_repository
+          assert "upgradingV5ToV14PreservesVocabularyAndLearningHistory" in migration_test
+          assert "listening_discovered_playback" in database
+          assert "ListeningResourceAutomation.schedule(this)" in activity
+          assert "class InternetArchiveDiscoveryWorker" in resource_automation
+          assert "MAX_LOOKUPS_PER_PAGE = 3" in resource_automation
+          assert "MAX_METADATA_LOOKUPS_PER_RUN = 6" in resource_automation
+          assert "MAX_CANDIDATES_PER_RUN = 4" in resource_automation
+          assert "MAX_TRACKS_PER_ITEM = 1" in resource_automation
+          assert "CHECKED_ITEM_TTL_MS = 30L * 24L * 60L * 60L * 1000L" in resource_automation
+          assert "findDownloadedFileByHash" in discovery_repository
+          assert "isLocalPathShared" in discovery_repository
+          assert "contentSha256" in discovery_repository and "distinctBy" in activity
+          assert "checked_at" in resource_automation and "trimCheckedItems" in resource_automation
+          assert "InternetArchiveMetadataPolicy.isEnglish" in resource_automation
+          assert "InternetArchiveMetadataPolicy.isAgeAppropriateAudio" in resource_automation
+          assert "rejectsClearlyAdultOrExplicitMetadata" in resource_policy_test
+          assert "class ListeningResourceDownloadWorker" in resource_automation
+          assert "InternetArchiveMetadataPolicy.normalizeLicense" in resource_automation
+          assert "offline_download" in resource_automation
+          assert "UNMETERED" in resource_automation
+          assert "MediaMetadataRetriever" in resource_automation
+          assert "ATOMIC_MOVE" in resource_automation
+          assert "saveResourcePlayback" in service
+          assert "renderDiscoveredResourceLibrary" in activity
+          assert "discoveredDownloadedOnly" in activity and "discoveredFavoritesOnly" in activity
+          assert "discoveredSearchQuery" in activity and "搜索听力资源" in activity
+          assert "来源：" in activity
+          assert "playDiscoveredResource" in activity
+          assert "allowsOnlyExplicitApprovedCreativeCommonsLicenses" in resource_policy_test
+          assert "MAX_LIBRARY_BYTES = 512L * 1024L * 1024L" in resource_automation
+          assert "ListeningStorageAccounting.diskUsage(root)" in resource_automation
+          assert "canonical.path.startsWith(prefix)" in resource_automation
+          assert "storageAccountingIncludesOrphansAndPartialFilesButOnlyInsideLibraryRoot" in resource_policy_test
+          assert "ListeningStorageAccounting.diskUsage(java.io.File(filesDir, \"listening-library\"))" in activity
+          assert "ExistingWorkPolicy.APPEND_OR_REPLACE" in resource_automation
+          assert "getEvictionCandidates" in discovery_repository
+          assert "pinned=0 AND (last_played_at IS NULL OR last_played_at<?)" in discovery_repository
+          assert "markLocalFileEvicted" in discovery_repository
+          assert "requeueExpiredDownload" in discovery_repository
+          assert "ListeningResourceReconciliationScheduler.schedule(this)" in activity
+          assert "class ListeningResourceReconcileWorker" in resource_reconcile
+          assert "listDownloadedLocalFiles" in resource_reconcile
+          assert "STALE_PART_AGE_MS" in resource_reconcile and "ORPHAN_GRACE_MS" in resource_reconcile
+          assert "markMissingLocalFile" in discovery_repository
+          assert "contentSha256" in discovery_repository
+          assert "sha256(file)" in resource_reconcile
+          assert "contentSha256.matches" in resource_reconcile
+          assert "findDownloadedFileByHash" in discovery_repository
+          assert "revokeProviderItem" in discovery_repository
+          assert "sourceLicenseRevocationRemovesLocalPlaybackAndDownloadAccess" in discovery_repository_test
+          assert "findDownloadedFileByHash" in discovery_repository
+          assert "isLocalPathShared" in discovery_repository
+          assert "setRequiresStorageNotLow(true)" in resource_automation
+          assert "本地音频因空间管理已清理" in activity
+          assert "markLocalFileEvicted" in Path("android/app/src/androidTest/java/com/words/app/ListeningDiscoveryRepositoryTest.kt").read_text(encoding="utf-8")
+          assert "fun removeLocalCopy" in discovery_repository
+          assert "removeLocalCopy(resource.id, resource.localFilePath)" in activity
+          assert "removingLocalCopyPreservesFavoriteAndPlaybackHistoryAndSharedBytes" in discovery_repository_test
+          assert "download worker finishing after revocation" in discovery_repository_test
+          assert "normalizesEnglishLibriVoxMetadataWithoutGrantingDownloadRights" in discovery_test
+          assert "downloadQueueFailsClosedUnlessOfflineRightsAreExplicitlyCleared" in discovery_repository_test
+          planner = (root / "ListeningDailyPlanner.kt").read_text(encoding="utf-8")
+          assert "assignDailyEpisode" in repository and "status='approved' AND is_demo=0" in repository and "e.status='approved' AND r.is_demo=0" in repository
+          assert "fun getAttemptAnswerReviews" in repository
+          assert "Completed attempt has no persisted score" in repository
+          assert "post-completion-question" in migration_test
+          assert "attempt.completed_at IS NOT NULL" in repository
+          assert "ListeningDailyPlanner.choose" in repository and "stableTieBreak" in planner
+          assert "assignmentCount" in planner and "lastAssignedDate" not in planner
+          assert "COUNT(*)" in repository and "MAX(d.assignment_date)" not in repository
+          assert "lastAssignedDate" not in repository
+          assert "lastAssignedDate" not in migration_test
+          assert "getAssignmentHistory(assignmentDate)" in repository
+          assert "dailyPlannerNeverRepeatsAssignedLessonsAndAddsNewLessonsImmediately" in migration_test
+          assert "dailyPlannerDoesNotTreatAnUpdatedRevisionAsANewLesson" in migration_test
+          assert "dailyPlannerMaintainsNoRepeatInvariantAcrossYearOfWeeklyCatalogGrowth" in migration_test
+          assert "unseenCandidates = candidates.filterNot" in planner
+          assert "if (unseenCandidates.isEmpty()) return null" in planner
+          assert "recentHistory" not in planner
+          review_planner = (root / "ListeningReviewPlanner.kt").read_text(encoding="utf-8")
+          assert "fun getDueReviewItems" in repository
+          assert "ListeningReviewPlanner.due(candidates, nowMs)" in repository
+          assert "latest.completed_at DESC,latest.id DESC" in repository
+          assert "offline_download" in repository and "in_app_playback" in repository
+          assert "score < 0.40f -> 1" in review_planner
+          assert "score < 0.60f -> 3" in review_planner
+          assert "score < 0.80f -> 7" in review_planner
+          assert "else -> 14" in review_planner
+          assert "SPACED REVIEW" in activity and "开始复习" in activity
+          assert "Never start a review while another attempt is unfinished" in activity
+          assert "if (activeAttempt == null || activeAttempt.isCompleted)" in activity
+          assert "reviewPlannerSchedulesWeakScoresSoonerThanStrongScores" in migration_test
+          assert "WHERE d.assignment_date<>?" in repository
+          assert "correctContent" in (root / "ListeningModels.kt").read_text(encoding="utf-8")
+          workflow = Path(".github/workflows/listening-pr-check.yml").read_text(encoding="utf-8")
+          assert ("assemble" + "Debug") not in workflow, "Validation workflow must not produce APKs"
+          assert ("app-" + "debug.apk") not in workflow and ("words-" + "debug-apk") not in workflow, "Validation workflow must not upload or publish APK binaries"
+          apk_workflow = Path(".github/workflows/android-apk.yml").read_text(encoding="utf-8")
+          assert "workflow_dispatch:" in apk_workflow
+          assert "if: " + chr(36) + "{{ false }}" in apk_workflow, "Manual APK production must remain disabled until release gates pass"
+          assert "pull_request:" not in apk_workflow and "\npush:" not in apk_workflow
+          assert "ANDROID_I_WANT_MY_TCG" in workflow
+          assert ":app:compileDebugKotlin" in workflow and ":app:compileDebugAndroidTestKotlin" in workflow
+          assert "99-kvm4all.rules" in workflow
+          assert 'echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"' in workflow
+          discovery = Path("tools/content_pipeline/discover_librivox.py").read_text(encoding="utf-8")
+          discovery_workflow = Path(".github/workflows/listening-content-discovery.yml").read_text(encoding="utf-8")
+          assert 'API_URL = "https://librivox.org/api/feed/audiobooks"' in discovery
+          assert "PAGE_SIZE = 500" in discovery and "REQUEST_DELAY_SECONDS = 3.0" in discovery
+          assert "OVERLAP_DAYS = 3" in discovery
+          assert '"offline_download_cleared": False' in discovery
+          assert '"in_app_playback_cleared": False' in discovery
+          assert '"status": "REQUIRED"' in discovery
+          assert "QUARANTINED_NON_ENGLISH" in discovery
+          assert "atomic_write_json(state_path" in discovery
+          assert "if not records:" not in discovery
+          assert "workflow_dispatch:" in discovery_workflow and "17 3 * * *" in discovery_workflow
+          assert "content-inbox" in discovery_workflow
+          discovery_unit_test = Path("tools/content_pipeline/test_discover_librivox.py").read_text(encoding="utf-8")
+          assert "class DiscoveryTests" in discovery_unit_test and "test_fetch_page_retries_rate_limit_and_then_succeeds" in discovery_unit_test
+          sync = (root / "ListeningCatalogSync.kt").read_text(encoding="utf-8")
+          gradle = Path("android/app/build.gradle.kts").read_text(encoding="utf-8")
+          manifest = Path("android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+          signer = Path("tools/content_pipeline/sign_catalog.py").read_text(encoding="utf-8")
+          assert "Ed25519" in sync and "verifyEnvelope" in sync
+          assert "catalog_version" in sync and "Catalog rollback rejected" in sync
+          assert "setDestinationInExternalFilesDir" in sync and "DownloadManager.ACTION_DOWNLOAD_COMPLETE" in sync
+          assert "ListeningContentPackageImporter" in sync and "packageData.packageId" in sync
+          assert "reconcileCompletedDownloads" in sync and "ExistingPeriodicWorkPolicy.KEEP" in sync
+          assert "LISTENING_CATALOG_URL" in gradle and "LISTENING_CATALOG_PUBLIC_KEY" in gradle
+          assert "work-runtime-ktx:2.10.1" in gradle and "buildConfig = true" in gradle
+          assert "ListeningDownloadCompletedReceiver" in manifest
+          assert "LISTENING_CATALOG_PRIVATE_KEY_FILE" in signer
+          sync_test = Path("android/app/src/androidTest/java/com/words/app/ListeningCatalogSyncTest.kt").read_text(encoding="utf-8")
+          assert "verifiesEd25519EnvelopeAndRejectsPayloadTampering" in sync_test
+          assert "parsesOnlySameHostHttpsPackages" in sync_test
+          assert "rejectsDuplicatePackageIdsAndSkipsPackagesRequiringANewerApp" in sync_test
+          print("Package, playback, strict no-repeat, discovery, and signed offline-sync guards passed.")
+          PY
+
+      - name: Compile app and instrumentation sources without packaging an APK
+        run: cd android && gradle --no-daemon --stacktrace :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
+
+      - name: Enable KVM or prepare emulator TCG fallback
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+            echo "KVM unavailable; explicitly enabling supported TCG fallback."
+          else
+            echo "KVM is available; emulator will use hardware acceleration."
+          fi
+
+      - name: Run database migration tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
+          disable-animations: true
+          disable-spellchecker: true
+          script: cd android && gradle --no-daemon --stacktrace connectedDebugAndroidTest
+
+      # APK production is intentionally paused until all product and device release gates pass.
+      # Keep compile and emulator tests active; do not assemble, sign, or upload install packages.
+

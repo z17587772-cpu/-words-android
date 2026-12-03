@@ -2,6 +2,14 @@ package com.words.app
 
 import android.app.Activity
 import android.content.Intent
+import android.content.ComponentName
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.Executor
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
 import android.net.Uri
 import android.graphics.Typeface
 import android.media.AudioManager
@@ -20,6 +28,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -28,10 +37,33 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.EditText
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlin.random.Random
 
 class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private lateinit var db: WordsDatabase
+    private lateinit var listeningRepository: ListeningRepository
+    private lateinit var listeningPlaybackCoordinator: ListeningPlaybackCoordinator
+    private var listeningMediaController: MediaController? = null
+    private var listeningControllerFuture: com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
+    private var listeningStage = "home"
+    private var discoveredDownloadedOnly = false
+    private var discoveredFavoritesOnly = false
+    private var discoveredSearchQuery = ""
+    private var listeningStageTransitioning = false
+    private var listeningDailyEpisodeId = ListeningRepository.DEMO_EPISODE_ID
+    private var listeningEpisodeId = ListeningRepository.DEMO_EPISODE_ID
+    private var listeningAttemptId = -1L
+    private var listeningArchiveAssignmentDate: String? = null
+    private var listeningQuestionIndex = 0
+    private var listeningSelectedChoiceId: Long? = null
+    private var listeningSubmitted = false
+    private var listeningCurrentCorrect: Boolean? = null
+    private var listeningCorrectChoiceId: Long? = null
+    private var listeningCorrectCount = 0
+    private val listeningPlaybackHandler = Handler(Looper.getMainLooper())
+    private var listeningSegmentStopRunnable: Runnable? = null
     private lateinit var prefs: android.content.SharedPreferences
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
@@ -55,9 +87,12 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private val definitionTranslationViews = mutableMapOf<String, MutableList<TextView>>()
     private var toneGenerator: ToneGenerator? = null
     private lateinit var pageHost: LinearLayout
+    private var pageScrollView: ScrollView? = null
+    private var pageContent: LinearLayout? = null
     private lateinit var bottomBar: LinearLayout
     private lateinit var browseActionBar: LinearLayout
     private var selectedTab = TAB_BROWSE
+    private var lastRenderedTab = TAB_BROWSE
     private var currentBookId: String = WordsDatabase.BUILTIN_BOOK_ID
     private var queue: MutableList<Long> = mutableListOf()
     private var queueIndex = 0
@@ -105,6 +140,15 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
         db = WordsDatabase(this)
         db.seedBuiltInPack(this)
+        ListeningCatalogSync.schedule(this)
+        ListeningDiscoveryScheduler.schedule(this)
+        ListeningResourceAutomation.schedule(this)
+        ListeningResourceReconciliationScheduler.schedule(this)
+        listeningRepository = ListeningRepository(db)
+        listeningPlaybackCoordinator = ListeningPlaybackCoordinator(listeningRepository)
+        listeningRepository.ensureDemoSeeded()
+        listeningDailyEpisodeId = listeningRepository.getTodayEpisodeId()
+        listeningEpisodeId = listeningDailyEpisodeId
         prefs = getSharedPreferences("words_preferences", MODE_PRIVATE)
         currentBookId = prefs.getString(KEY_BOOK, WordsDatabase.BUILTIN_BOOK_ID) ?: WordsDatabase.BUILTIN_BOOK_ID
         // Move users of the original 115-word demo pack to the full curriculum pack.
@@ -114,7 +158,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         prefs.edit().putString(KEY_BOOK, currentBookId).apply()
         loadQueueFromPreferences()
         loadBrowseState()
+        restoreListeningAttemptState()
         tts = TextToSpeech(this, this)
+        connectListeningPlayback()
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -169,6 +215,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         if (::pageHost.isInitialized && selectedTab == TAB_SETTINGS) renderPage()
     }
 
+    override fun onPause() {
+        listeningMediaController?.let { listeningPlaybackCoordinator.checkpoint(it) }
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
         // Re-check after returning from the Android system voice-data installer.
@@ -188,10 +239,22 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         return super.onKeyDown(keyCode, event)
     }
 
+    @Deprecated("Deprecated in Android API 33; retained for consistent system Back handling")
+    override fun onBackPressed() {
+        if (selectedTab == TAB_LISTENING && listeningStage == "quiz") return
+        super.onBackPressed()
+    }
+
     override fun onDestroy() {
+        listeningPlaybackCoordinator.release(listeningMediaController)
         if (::tts.isInitialized) tts.shutdown()
         toneGenerator?.release()
         toneGenerator = null
+        listeningSegmentStopRunnable?.let { listeningPlaybackHandler.removeCallbacks(it) }
+        listeningSegmentStopRunnable = null
+        listeningControllerFuture?.let { MediaController.releaseFuture(it) }
+        listeningControllerFuture = null
+        listeningMediaController = null
         super.onDestroy()
     }
 
@@ -263,26 +326,78 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         }
     }
 
+    /**
+     * A short two-phase transition for listening-stage changes only. The
+     * persistent navigation chrome stays still; ordinary answer selection
+     * rerenders remain immediate to avoid unnecessary motion and flicker.
+     */
+    private fun transitionListeningStage(
+        nextStage: String,
+        beforeRender: () -> Unit = {}
+    ) {
+        if (listeningStageTransitioning || !::pageHost.isInitialized) return
+        listeningStageTransitioning = true
+        pageHost.animate().cancel()
+        pageHost.animate()
+            .alpha(0f)
+            .translationY(-dp(4).toFloat())
+            .setDuration(115L)
+            .setInterpolator(PathInterpolator(0.4f, 0f, 1f, 1f))
+            .withLayer()
+            .withEndAction {
+                if (isFinishing || isDestroyed) {
+                    listeningStageTransitioning = false
+                    return@withEndAction
+                }
+                beforeRender()
+                listeningStage = nextStage
+                renderPage()
+                pageHost.alpha = 0f
+                pageHost.translationY = dp(7).toFloat()
+                listeningStageTransitioning = true
+                pageHost.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(220L)
+                    .setInterpolator(PathInterpolator(0.16f, 1f, 0.3f, 1f))
+                    .withLayer()
+                    .withEndAction { listeningStageTransitioning = false }
+                    .start()
+            }
+            .start()
+    }
+
     private fun renderPage() {
         val preserveStudyPosition = selectedTab == TAB_STUDY && quizShowExplanation
-        val previousStudyScrollY = if (preserveStudyPosition) (pageHost.getChildAt(0) as? ScrollView)?.scrollY ?: 0 else 0
+        val preserveListeningPosition = selectedTab == TAB_LISTENING &&
+            lastRenderedTab == TAB_LISTENING && !listeningStageTransitioning
+        val previousScrollY = if (preserveStudyPosition || preserveListeningPosition) {
+            (pageHost.getChildAt(0) as? ScrollView)?.scrollY ?: 0
+        } else 0
+        listeningStageTransitioning = false
         // Rebuild the page without fading the entire screen. The old global fade
         // combined with per-card entrance animations and caused a visible double flash.
         pageHost.animate().cancel()
         pageHost.alpha = 1f
-        pageHost.removeAllViews()
+        pageHost.translationY = 0f
         val compactBrowse = selectedTab == TAB_BROWSE && !showingFavorites
-        val scroll = ScrollView(this).apply {
+        // Keep the scrolling surface attached across refreshes to avoid a white flash.
+        val scroll = pageScrollView ?: ScrollView(this).apply {
             clipToPadding = false
             isFillViewport = true
             overScrollMode = View.OVER_SCROLL_ALWAYS
             isVerticalScrollBarEnabled = false
+        }.also { created ->
+            val content = column()
+            created.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            pageScrollView = created
+            pageContent = content
+            pageHost.addView(created, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
-        val content = column().apply {
-            setPadding(dp(20), dp(12), dp(20), dp(if (compactBrowse) 8 else 30))
-        }
-        scroll.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        pageHost.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        val content = pageContent ?: return
+        content.removeAllViews()
+        content.setPadding(dp(20), dp(12), dp(20), dp(if (compactBrowse) 8 else 30))
+        if (!preserveStudyPosition && !preserveListeningPosition) scroll.scrollTo(0, 0)
         if (showingFavorites) {
             renderFavorites(content)
         } else {
@@ -290,6 +405,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 TAB_BROWSE -> renderBrowse(content)
                 TAB_STUDY -> renderStudy(content)
                 TAB_BOOKS -> renderBooks(content)
+                TAB_LISTENING -> renderListening(content)
                 TAB_STATS -> renderStats(content)
                 TAB_SETTINGS -> renderSettings(content)
             }
@@ -321,12 +437,13 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 }
             })
         }
-        if (preserveStudyPosition) {
+        if (preserveStudyPosition || preserveListeningPosition) {
             scroll.post {
                 val maxScroll = (content.height - scroll.height).coerceAtLeast(0)
-                scroll.scrollTo(0, previousStudyScrollY.coerceAtMost(maxScroll))
+                scroll.scrollTo(0, previousScrollY.coerceAtMost(maxScroll))
             }
         }
+        lastRenderedTab = selectedTab
         pageHost.alpha = 1f
     }
 
@@ -343,10 +460,15 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     }
 
         private fun renderBottomBar() {
+        val assessmentLocked = selectedTab == TAB_LISTENING && listeningStage == "quiz"
+        bottomBar.visibility = if (assessmentLocked) View.GONE else View.VISIBLE
+        bottomBar.layoutParams = bottomBar.layoutParams.apply { height = if (assessmentLocked) 0 else dp(66) }
         bottomBar.removeAllViews()
+        if (assessmentLocked) return
         val tabs = listOf(
             TAB_BROWSE to "随刷",
             TAB_STUDY to "背词",
+            TAB_LISTENING to "听力",
             TAB_BOOKS to "词库",
             TAB_STATS to "统计",
             TAB_SETTINGS to "我的"
@@ -365,11 +487,18 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 }
             }
             item.addView(text(
-                when (tab) { TAB_BROWSE -> "∞"; TAB_STUDY -> "▱"; TAB_BOOKS -> "▤"; TAB_STATS -> "▥"; else -> "○" },
+                when (tab) {
+                    TAB_BROWSE -> "∞"
+                    TAB_STUDY -> "▱"
+                    TAB_LISTENING -> "♫"
+                    TAB_BOOKS -> "▤"
+                    TAB_STATS -> "▥"
+                    else -> "○"
+                },
                 20f, if (active) accent else secondary, true, Gravity.CENTER
             ))
             item.addView(vSpace(3))
-            item.addView(text(label, 10f, if (active) accent else secondary, active, Gravity.CENTER))
+            item.addView(text(label, 9.5f, if (active) accent else secondary, active, Gravity.CENTER))
             bottomBar.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }
     }
@@ -576,7 +705,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             var settled = false
             android.animation.AnimatorSet().apply {
                 playTogether(animations)
-                duration = 190L
+                duration = 210L
                 interpolator = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
                 addListener(object : android.animation.AnimatorListenerAdapter() {
                     private fun finishOnce() {
@@ -653,7 +782,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
             android.animation.AnimatorSet().apply {
                 playTogether(animations)
-                duration = 260L
+                duration = 285L
                 interpolator = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
                 addListener(object : android.animation.AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: android.animation.Animator) = finishTransition()
@@ -752,7 +881,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                         val to = if (browseCardFlipped) 0f else 180f
                         browseCardFlipped = !browseCardFlipped
                         android.animation.ValueAnimator.ofFloat(from, to).apply {
-                            duration = 520L
+                            // A slightly shorter, ease-out turn feels immediate without
+                            // making the card appear to pause at its edge.
+                            duration = 430L
                             interpolator = android.view.animation.PathInterpolator(0.22f, 0.72f, 0.18f, 1f)
                             addUpdateListener { animator ->
                                 val angle = animator.animatedValue as Float
@@ -1815,6 +1946,1220 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         parent.addView(formatCard)
     }
 
+
+    private fun connectListeningPlayback() {
+        val token = SessionToken(this, ComponentName(this, ListeningPlaybackService::class.java))
+        val future = MediaController.Builder(this, token).buildAsync()
+        listeningControllerFuture = future
+        future.addListener({
+            if (isFinishing || isDestroyed) return@addListener
+            try {
+                listeningMediaController = future.get()
+            } catch (_: Exception) {
+                listeningMediaController = null
+            }
+        }, Executor { command -> Handler(Looper.getMainLooper()).post(command) })
+    }
+
+    private fun playListeningAudio(url: String, episode: ListeningEpisode) {
+        listeningSegmentStopRunnable?.let { listeningPlaybackHandler.removeCallbacks(it) }
+        listeningSegmentStopRunnable = null
+        val controller = listeningMediaController
+        if (controller == null) {
+            Toast.makeText(this, "播放器正在连接，请稍后再试", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        listeningPlaybackCoordinator.play(controller, episode, url)
+    }
+
+    private fun pauseListeningAudio() {
+        listeningMediaController?.let {
+            listeningPlaybackCoordinator.checkpoint(it)
+            it.pause()
+        }
+    }
+
+    private fun playListeningEpisode(episode: ListeningEpisode) {
+        val audioUrl = episode.audioUrl
+        if (!audioUrl.isNullOrBlank()) {
+            tts.stop()
+            playListeningAudio(audioUrl, episode)
+            return
+        }
+        val sentences = listeningRepository.getSentencesForAttempt(listeningAttemptId)
+        if (!ttsReady) {
+            Toast.makeText(this, ttsStatusMessage, Toast.LENGTH_SHORT).show()
+            return
+        }
+        pauseListeningAudio()
+        tts.setSpeechRate(episode.speechRate.coerceIn(0.75f, 1.15f))
+        tts.speak(
+            sentences.joinToString(" ") { it.english },
+            TextToSpeech.QUEUE_FLUSH,
+            Bundle(),
+            "listening-${System.currentTimeMillis()}"
+        )
+    }
+
+    private fun playListeningSentence(episode: ListeningEpisode, sentence: ListeningSentence) {
+        val audioUrl = episode.audioUrl
+        if (!audioUrl.isNullOrBlank() && sentence.endMs > sentence.startMs) {
+            val controller = listeningMediaController
+            if (controller == null) {
+                Toast.makeText(this, "播放器正在连接，请稍后再试", Toast.LENGTH_SHORT).show()
+                return
+            }
+            listeningSegmentStopRunnable?.let { listeningPlaybackHandler.removeCallbacks(it) }
+            val sentenceMediaItem = MediaItem.Builder()
+                .setMediaId(episode.id)
+                .setUri(audioUrl)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(episode.title)
+                        .setArtist("Words · 听力训练")
+                        .build()
+                )
+                .build()
+            controller.setMediaItem(sentenceMediaItem, sentence.startMs)
+            controller.prepare()
+            controller.play()
+            val segmentEnd = sentence.endMs
+            val stopRunnable = object : Runnable {
+                override fun run() {
+                    val activeController = listeningMediaController ?: return
+                    val activeUri = activeController.currentMediaItem?.localConfiguration?.uri?.toString()
+                    if (activeUri != audioUrl) {
+                        listeningSegmentStopRunnable = null
+                        return
+                    }
+                    if (activeController.isPlaying && activeController.currentPosition >= segmentEnd) {
+                        activeController.pause()
+                        listeningSegmentStopRunnable = null
+                    } else if (activeController.isPlaying) {
+                        listeningPlaybackHandler.postDelayed(this, 80L)
+                    } else {
+                        listeningSegmentStopRunnable = null
+                    }
+                }
+            }
+            listeningSegmentStopRunnable = stopRunnable
+            listeningPlaybackHandler.postDelayed(stopRunnable, 80L)
+        } else if (ttsReady) {
+            pauseListeningAudio()
+            tts.speak(sentence.english, TextToSpeech.QUEUE_FLUSH, Bundle(), "listening-sentence-${sentence.id}-${System.currentTimeMillis()}")
+        } else {
+            Toast.makeText(this, ttsStatusMessage, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun persistListeningAttemptUiState() {
+        if (listeningAttemptId <= 0L) return
+        prefs.edit()
+            .putLong(KEY_LISTENING_ATTEMPT_ID, listeningAttemptId)
+            .putInt(KEY_LISTENING_QUESTION_INDEX, listeningQuestionIndex)
+            .putLong(KEY_LISTENING_SELECTED_CHOICE_ID, listeningSelectedChoiceId ?: -1L)
+            .apply()
+    }
+
+    private fun clearActiveListeningAttempt() {
+        listeningArchiveAssignmentDate = null
+        prefs.edit()
+            .remove(KEY_LISTENING_ATTEMPT_ID)
+            .remove(KEY_LISTENING_QUESTION_INDEX)
+            .remove(KEY_LISTENING_SELECTED_CHOICE_ID)
+            .apply()
+        listeningAttemptId = -1L
+        listeningQuestionIndex = 0
+        listeningSelectedChoiceId = null
+        listeningSubmitted = false
+        listeningCurrentCorrect = null
+        listeningCorrectChoiceId = null
+        listeningCorrectCount = 0
+    }
+
+    /**
+     * Reconstructs an interrupted session from SQLite answers plus a small
+     * SharedPreferences pointer. Submitted answers are never replayed or lost;
+     * an unsubmitted selection is restored only if it still belongs to the
+     * first unanswered question.
+     */
+    private fun restoreListeningAttemptState() {
+        val savedAttemptId = prefs.getLong(KEY_LISTENING_ATTEMPT_ID, -1L)
+        val progress = (if (savedAttemptId > 0L) {
+            listeningRepository.getAttemptProgress(savedAttemptId)
+        } else null) ?: listeningRepository.getLatestIncompleteAttempt()
+        if (progress == null) {
+            if (savedAttemptId > 0L) clearActiveListeningAttempt()
+            return
+        }
+        prefs.edit().putLong(KEY_LISTENING_ATTEMPT_ID, progress.id).apply()
+
+        listeningAttemptId = progress.id
+        listeningEpisodeId = progress.episodeId
+        listeningCorrectCount = listeningRepository.getAttemptCorrectCount(progress.id)
+        listeningSelectedChoiceId = null
+        listeningSubmitted = false
+        listeningCurrentCorrect = null
+        listeningCorrectChoiceId = null
+
+        if (progress.isCompleted) {
+            listeningStage = "review"
+            listeningQuestionIndex = 0
+            return
+        }
+        if (progress.stage != "blind" && progress.stage != "quiz") {
+            clearActiveListeningAttempt()
+            return
+        }
+
+        listeningStage = progress.stage
+        if (progress.stage == "blind") {
+            listeningQuestionIndex = 0
+            return
+        }
+
+        val questions = listeningRepository.getQuestionsForAttempt(progress.id)
+        if (questions.isEmpty()) {
+            clearActiveListeningAttempt()
+            listeningStage = "home"
+            return
+        }
+        val nextQuestionIndex = questions.indexOfFirst { question ->
+            listeningRepository.getAttemptAnswer(progress.id, question.id) == null
+        }
+        if (nextQuestionIndex < 0) {
+            listeningRepository.finishAttempt(progress.id)
+            listeningStage = "review"
+            listeningQuestionIndex = 0
+            return
+        }
+
+        listeningQuestionIndex = nextQuestionIndex
+        val savedIndex = prefs.getInt(KEY_LISTENING_QUESTION_INDEX, -1)
+        val savedChoiceId = prefs.getLong(KEY_LISTENING_SELECTED_CHOICE_ID, -1L)
+        if (savedIndex == nextQuestionIndex &&
+            questions[nextQuestionIndex].options.any { it.id == savedChoiceId }
+        ) {
+            listeningSelectedChoiceId = savedChoiceId
+        }
+    }
+
+    private fun resumeListeningAttempt(attemptId: Long) {
+        if (listeningStageTransitioning) return
+        val previousStage = listeningStage
+        prefs.edit().putLong(KEY_LISTENING_ATTEMPT_ID, attemptId).apply()
+        restoreListeningAttemptState()
+        val restoredStage = listeningStage
+        listeningStage = previousStage
+        transitionListeningStage(restoredStage)
+    }
+
+    private fun renderListening(parent: LinearLayout) {
+        when (listeningStage) {
+            "intro" -> renderListeningIntro(parent)
+            "blind" -> renderListeningBlind(parent)
+            "quiz" -> renderListeningQuiz(parent)
+            "review" -> renderListeningReview(parent)
+            else -> renderListeningHome(parent)
+        }
+    }
+
+    private fun renderListeningHome(parent: LinearLayout) {
+        addSectionTitle(parent, "听力", "每日训练 · 听力库 · 专项精听")
+        parent.addView(vSpace(16))
+        val episode = listeningRepository.getEpisodeForDailyAssignment(java.time.LocalDate.now().toString(), listeningDailyEpisodeId)
+            ?: listeningRepository.getEpisode(listeningDailyEpisodeId)
+        if (episode == null) {
+            val empty = card(18)
+            empty.addView(text("听力课程暂不可用", 16f, ink, true))
+            empty.addView(vSpace(7))
+            empty.addView(text("课程数据尚未安装。后续内容包通过审核后会显示在这里。", 12f, secondary))
+            parent.addView(empty)
+            renderDiscoveredResourceLibrary(parent)
+            return
+        }
+
+        val savedAttemptId = prefs.getLong(KEY_LISTENING_ATTEMPT_ID, -1L)
+        val activeAttempt = if (savedAttemptId > 0L) {
+            listeningRepository.getAttemptProgress(savedAttemptId)
+        } else null
+        val canResumeDaily = activeAttempt != null &&
+            !activeAttempt.isCompleted && activeAttempt.episodeId == episode.id
+
+        if (activeAttempt != null && !activeAttempt.isCompleted && activeAttempt.episodeId != episode.id) {
+            val activeEpisode = listeningRepository.getEpisodeForAttempt(activeAttempt.id)
+            if (activeEpisode != null) {
+                val resumeCard = card(16)
+                resumeCard.addView(text("未完成的训练", 11f, accent, true))
+                resumeCard.addView(vSpace(5))
+                resumeCard.addView(text(activeEpisode.title, 15f, ink, true))
+                resumeCard.addView(vSpace(8))
+                resumeCard.addView(pillButton("继续上次训练  →", false) {
+                    resumeListeningAttempt(activeAttempt.id)
+                })
+                parent.addView(resumeCard)
+                parent.addView(vSpace(10))
+            }
+        }
+
+        val daily = card(24)
+        daily.addView(text(if (episode.isDemo) "NO NEW COURSE" else "TODAY'S LISTENING", 11f, accent, true))
+        daily.addView(vSpace(10))
+        daily.addView(text(if (episode.isDemo) "暂无正式新课" else "今日新课", 16f, secondary, true))
+        daily.addView(vSpace(7))
+        daily.addView(text(episode.title, 24f, ink, true))
+        daily.addView(vSpace(9))
+        daily.addView(text(episode.description, 14f, secondary))
+        daily.addView(vSpace(15))
+        daily.addView(text("${episode.level}  ·  ${episode.categoryLabel}  ·  ${episode.durationLabel}", 13f, secondary))
+        daily.addView(vSpace(16))
+        daily.addView(pillButton(
+            if (canResumeDaily) "继续上次训练  →"
+            else if (episode.isDemo) "开始体验课  →" else "开始今日训练  →",
+            true
+        ) {
+            if (canResumeDaily) {
+                resumeListeningAttempt(activeAttempt!!.id)
+            } else {
+                transitionListeningStage("intro") {
+                    listeningEpisodeId = episode.id
+                    listeningArchiveAssignmentDate = null
+                    listeningQuestionIndex = 0
+                    listeningSelectedChoiceId = null
+                    listeningSubmitted = false
+                }
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        parent.addView(daily)
+        parent.addView(vSpace(10))
+        renderDailyListeningArchive(parent)
+
+        // Reviews are a separate queue: they never create or consume daily new-lesson assignments.
+        // Never start a review while another attempt is unfinished; startAttempt
+        // may otherwise abandon that work. The resume card takes priority.
+        val dueReview = if (activeAttempt == null || activeAttempt.isCompleted) {
+            listeningRepository.getDueReviewItems().firstOrNull()
+        } else null
+        val reviewEpisode = dueReview?.let { listeningRepository.getEpisode(it.episodeId) }
+        if (dueReview != null && reviewEpisode != null) {
+            val reviewCard = card(16)
+            reviewCard.addView(text("SPACED REVIEW", 10f, accent, true))
+            reviewCard.addView(vSpace(6))
+            reviewCard.addView(text("薄弱课程复习", 15f, ink, true))
+            reviewCard.addView(vSpace(5))
+            reviewCard.addView(text(reviewEpisode.title, 14f, ink, true))
+            reviewCard.addView(vSpace(5))
+            reviewCard.addView(
+                text(
+                    "${reviewEpisode.level}  ·  上次正确率 ${(dueReview.lastScore * 100).toInt()}%  ·  已完成 ${dueReview.completedAttemptCount} 次",
+                    11f,
+                    secondary
+                )
+            )
+            reviewCard.addView(vSpace(9))
+            reviewCard.addView(pillButton("开始复习  →", false) {
+                transitionListeningStage("intro") {
+                    listeningEpisodeId = reviewEpisode.id
+                    listeningArchiveAssignmentDate = null
+                    listeningQuestionIndex = 0
+                    listeningSelectedChoiceId = null
+                    listeningSubmitted = false
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            parent.addView(reviewCard)
+            parent.addView(vSpace(10))
+        }
+
+        val note = card(15)
+        if (episode.isDemo) {
+            note.addView(text("体验课说明", 13f, ink, true))
+            note.addView(vSpace(5))
+            note.addView(text("当前课程是原创短版演示材料，使用手机系统英语语音，不是真人录音，也不计入正式 5–10 分钟课程库。正式课程会在音频来源、授权和教学质量审核通过后逐步加入。", 11f, secondary))
+        } else {
+            note.addView(text("课程说明", 13f, ink, true))
+            note.addView(vSpace(5))
+            note.addView(text("本课程已通过内容完整性与播放授权检查。训练记录会单独保存，不会覆盖你的历史成绩。", 11f, secondary))
+        }
+        parent.addView(note)
+        parent.addView(vSpace(20))
+
+        addSectionTitle(parent, "听力库", "按主题与难度持续扩充")
+        parent.addView(vSpace(9))
+        val libraryEpisodes = listeningRepository.getEpisodes()
+        if (libraryEpisodes.isEmpty()) {
+            val emptyLibrary = card(16)
+            emptyLibrary.addView(text("课程库正在准备中", 13f, secondary))
+            parent.addView(emptyLibrary)
+        } else {
+            libraryEpisodes.forEach { libraryEpisode ->
+                val libraryCard = card(16)
+                val head = row()
+                head.addView(
+                    text(libraryEpisode.title, 15f, ink, true),
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                )
+                val saved = listeningRepository.isBookmarked(libraryEpisode.id)
+                head.addView(quietButton(if (saved) "已收藏" else "收藏") {
+                    listeningRepository.setBookmarked(libraryEpisode.id, !saved)
+                    renderPage()
+                })
+                libraryCard.addView(head)
+                libraryCard.addView(vSpace(5))
+                libraryCard.addView(
+                    text(
+                        "${if (libraryEpisode.isDemo) "演示课程" else "正式课程"}  ·  ${libraryEpisode.categoryLabel}  ·  ${libraryEpisode.level}  ·  ${libraryEpisode.durationLabel}",
+                        11f,
+                        secondary
+                    )
+                )
+                libraryCard.addView(vSpace(9))
+                libraryCard.addView(pillButton("查看课程", false) {
+                    transitionListeningStage("intro") {
+                        listeningEpisodeId = libraryEpisode.id
+                        listeningQuestionIndex = 0
+                        listeningSelectedChoiceId = null
+                        listeningSubmitted = false
+                    }
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                parent.addView(libraryCard)
+                parent.addView(vSpace(8))
+            }
+        }
+        parent.addView(vSpace(10))
+
+        renderDiscoveredResourceLibrary(parent)
+        parent.addView(vSpace(10))
+
+        val stats = card(15)
+        stats.addView(text("我的听力记录", 13f, ink, true))
+        stats.addView(vSpace(6))
+        stats.addView(text("已完成训练：${listeningRepository.completedAttemptCount()} 次", 12f, secondary))
+        stats.addView(vSpace(3))
+        stats.addView(text("保留每次答题记录，后续可用于分析主旨、细节、推断和语音辨识能力。", 11f, secondary))
+        parent.addView(stats)
+    }
+
+    private fun renderDailyListeningArchive(parent: LinearLayout) {
+        val today = java.time.LocalDate.now().toString()
+        val entries = db.readableDatabase.rawQuery(
+            """SELECT d.assignment_date,r.episode_id,r.title,r.level,r.category
+               FROM listening_daily_assignments d
+               JOIN listening_episode_revisions r
+                 ON r.revision_id=d.content_revision_id
+                AND r.episode_id=d.episode_id
+               WHERE d.assignment_date <= ? AND d.content_revision_id IS NOT NULL
+               ORDER BY d.assignment_date DESC LIMIT 30""",
+            arrayOf(today)
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(
+                    arrayOf(
+                        cursor.getString(0), cursor.getString(1), cursor.getString(2),
+                        cursor.getString(3), cursor.getString(4)
+                    )
+                )
+            }
+        }
+        val archive = card(15)
+        archive.addView(text("每日听力归档", 14f, ink, true))
+        archive.addView(vSpace(4))
+        archive.addView(text("按日期自动保存每日课程，包含今天；历史课程可随时重新训练且不会占用新课名额。", 12f, secondary))
+        if (entries.isEmpty()) {
+            archive.addView(vSpace(6))
+            archive.addView(text("完成每日训练后，历史课程会自动出现在这里。", 11f, secondary))
+        } else {
+            entries.forEach { entry ->
+                val date = entry[0]
+                val episodeId = entry[1]
+                archive.addView(vSpace(8))
+                val line = row()
+                line.addView(
+                    text("${if (date == today) "今天" else date}  ·  ${entry[2]}", 14f, ink, true),
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                )
+                line.addView(quietButton("重听") {
+                    transitionListeningStage("intro") {
+                        listeningEpisodeId = episodeId
+                        listeningArchiveAssignmentDate = date
+                        listeningQuestionIndex = 0
+                        listeningSelectedChoiceId = null
+                        listeningSubmitted = false
+                    }
+                })
+                archive.addView(line)
+                archive.addView(text("${entry[3]}  ·  ${entry[4]}", 10f, secondary))
+            }
+        }
+        parent.addView(archive)
+        parent.addView(vSpace(10))
+    }
+
+    private fun renderDiscoveredResourceLibrary(parent: LinearLayout) {
+        val discovery = ListeningDiscoveryRepository(db)
+        val allResources = discovery.listResources(200).distinctBy { resource ->
+            if (resource.contentSha256.isNotBlank()) "sha:${resource.contentSha256}" else "id:${resource.id}"
+        }
+        val playableResources = allResources.filter { resource ->
+            resource.rightsStatus == "cleared" && resource.allowedActions.contains("offline_download")
+        }
+        val pendingReviewCount = allResources.count { it.rightsStatus == "review_required" }
+        val resources = playableResources.filter { resource ->
+            (!discoveredDownloadedOnly || (resource.status == "downloaded" && resource.localFilePath.isNotBlank() && java.io.File(resource.localFilePath).isFile)) &&
+                (!discoveredFavoritesOnly || resource.pinned) &&
+                (discoveredSearchQuery.isBlank() ||
+                    resource.title.contains(discoveredSearchQuery, ignoreCase = true) ||
+                    resource.creator.contains(discoveredSearchQuery, ignoreCase = true) ||
+                    resource.provider.contains(discoveredSearchQuery, ignoreCase = true))
+        }
+        val downloaded = allResources.count { it.status == "downloaded" && it.localFilePath.isNotBlank() && java.io.File(it.localFilePath).isFile }
+        val queued = allResources.count { it.status == "queued" || it.status == "downloading" }
+        val failed = allResources.count { it.status == "failed" }
+        val storageMb = ListeningStorageAccounting.diskUsage(java.io.File(filesDir, "listening-library")) / (1024L * 1024L)
+        addSectionTitle(parent, "自动发现资源库", "应用联网寻找新英语听力 · Wi-Fi 下自动下载")
+        parent.addView(vSpace(8))
+        val summary = card(16)
+        summary.addView(text("已保存 $downloaded 条  ·  下载中 $queued 条  ·  失败 $failed 条", 12f, secondary, true))
+        summary.addView(vSpace(4))
+        summary.addView(text("本地占用约 $storageMb / 512 MB  ·  优先保护收藏和已播放内容", 10f, secondary))
+        summary.addView(vSpace(7))
+        summary.addView(text("只展示已核验且明确允许离线保存的资源；另有 $pendingReviewCount 条候选仍在许可审核中，审核通过前不会伪装成可播放内容。原始录音不会自动变成正式课程。", 12f, secondary))
+        summary.addView(vSpace(10))
+        summary.addView(pillButton("立即搜索新资源", true) {
+            ListeningDiscoveryScheduler.schedule(this)
+            ListeningResourceAutomation.schedule(this)
+            Toast.makeText(this, "已安排联网搜索；符合许可的音频将在 Wi-Fi 下自动下载", Toast.LENGTH_LONG).show()
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        summary.addView(vSpace(7))
+        summary.addView(pillButton("＋ 上传 / 导入自己的听力音频", false) {
+            openListeningAudioPicker()
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        parent.addView(summary)
+        renderUserListeningUploads(parent)
+        parent.addView(vSpace(6))
+        val filters = row()
+        filters.addView(quietButton(if (discoveredDownloadedOnly) "显示全部" else "只看已下载") {
+            discoveredDownloadedOnly = !discoveredDownloadedOnly
+            renderPage()
+        })
+        filters.addView(quietButton(if (discoveredFavoritesOnly) "取消收藏筛选" else "只看收藏") {
+            discoveredFavoritesOnly = !discoveredFavoritesOnly
+            renderPage()
+        })
+        filters.addView(quietButton(if (discoveredSearchQuery.isBlank()) "搜索" else "清除搜索") {
+            if (discoveredSearchQuery.isNotBlank()) {
+                discoveredSearchQuery = ""
+                renderPage()
+            } else {
+                val searchInput = EditText(this).apply {
+                    hint = "标题、作者或来源"
+                    setSingleLine(true)
+                    setText(discoveredSearchQuery)
+                }
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("搜索听力资源")
+                    .setView(searchInput)
+                    .setPositiveButton("搜索") { _, _ ->
+                        discoveredSearchQuery = searchInput.text.toString().trim()
+                        renderPage()
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+            }
+        })
+        parent.addView(filters)
+        parent.addView(vSpace(5))
+
+        if (resources.isEmpty()) {
+            val empty = card(15)
+            if (allResources.isEmpty()) {
+                empty.addView(text("正在建立资源索引", 13f, ink, true))
+                empty.addView(vSpace(5))
+                empty.addView(text("首次搜索需要联网。找到符合开放许可的英语录音后，会自动排队下载并保存在本机。", 11f, secondary))
+            } else {
+                empty.addView(text("没有符合当前筛选条件的资源", 13f, ink, true))
+                empty.addView(vSpace(5))
+                empty.addView(text("可以切换到全部资源，或等待下一轮自动发现。", 11f, secondary))
+            }
+            parent.addView(empty)
+            return
+        }
+
+        resources.forEach { resource ->
+            val local = resource.status == "downloaded" &&
+                resource.localFilePath.isNotBlank() && java.io.File(resource.localFilePath).isFile
+            val item = card(15)
+            val titleRow = row()
+            titleRow.addView(
+                text(resource.title, 14f, ink, true),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            titleRow.addView(quietButton("来源") {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(resource.canonicalUrl)))
+                }.onFailure {
+                    Toast.makeText(this, "无法打开来源页面", Toast.LENGTH_SHORT).show()
+                }
+            })
+            titleRow.addView(quietButton("许可") {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(resource.licenseUrl)))
+                }.onFailure {
+                    Toast.makeText(this, "无法打开许可页面", Toast.LENGTH_SHORT).show()
+                }
+            })
+            titleRow.addView(quietButton(if (resource.pinned) "已收藏" else "收藏") {
+                discovery.setPinned(resource.id, !resource.pinned)
+                renderPage()
+            })
+            item.addView(titleRow)
+            if (resource.creator.isNotBlank()) {
+                item.addView(vSpace(4))
+                item.addView(text(resource.creator, 11f, secondary))
+            }
+            item.addView(vSpace(5))
+            val statusLabel = when {
+                local -> "已下载 · 可离线播放"
+                resource.rightsStatus == "review_required" -> "已发现 · 许可待核验"
+                resource.status == "downloading" -> "正在下载"
+                resource.status == "queued" -> "已排队 · 等待 Wi-Fi 可用"
+                resource.status == "failed" -> "下载失败 · 等待重试"
+                resource.status == "expired" -> "本地音频因空间管理已清理"
+                resource.status == "downloaded" -> "本地文件缺失 · 正在校验修复"
+                else -> "已发现 · 等待处理"
+            }
+            item.addView(text(statusLabel, 11f, if (local) accent else secondary, true))
+            item.addView(vSpace(4))
+            item.addView(text(
+                listOf(resource.provider, resource.licenseName, resource.durationMs.takeIf { it > 0L }?.let { "${(it + 59_999L) / 60_000L} 分钟" })
+                    .filterNotNull().filter { it.isNotBlank() }.joinToString("  ·  "),
+                10f, secondary
+            ))
+            if (resource.attribution.isNotBlank()) {
+                item.addView(vSpace(3))
+                item.addView(text(resource.attribution, 10f, secondary))
+            }
+            if (local) {
+                item.addView(vSpace(8))
+                item.addView(pillButton("播放 / 继续收听  →", false) {
+                    playDiscoveredResource(resource)
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                item.addView(vSpace(5))
+                item.addView(quietButton("删除本地音频（保留记录）") {
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("删除本地音频？")
+                        .setMessage("只删除手机中的音频文件，保留资源信息、收藏状态和听到的位置。之后仍可在许可有效时重新下载。")
+                        .setNegativeButton("取消", null)
+                        .setPositiveButton("删除") { _, _ ->
+                            val root = java.io.File(filesDir, "listening-library")
+                            val rootPrefix = runCatching { root.canonicalPath.trimEnd(java.io.File.separatorChar) + java.io.File.separator }.getOrNull()
+                            val file = runCatching { java.io.File(resource.localFilePath).canonicalFile }.getOrNull()
+                            if (file == null || rootPrefix == null || !file.path.startsWith(rootPrefix)) {
+                                Toast.makeText(this, "文件路径校验失败，未删除", Toast.LENGTH_SHORT).show()
+                                return@setPositiveButton
+                            }
+                            val detached = discovery.removeLocalCopy(resource.id, resource.localFilePath)
+                            if (!detached) {
+                                Toast.makeText(this, "资源状态已变化，请刷新后重试", Toast.LENGTH_SHORT).show()
+                                renderPage()
+                                return@setPositiveButton
+                            }
+                            if (listeningMediaController?.currentMediaItem?.mediaId == "resource:${resource.id}") {
+                                listeningMediaController?.stop()
+                                listeningMediaController?.clearMediaItems()
+                            }
+                            if (!discovery.isLocalPathShared(resource.id, resource.localFilePath) && file.exists() && !file.delete()) {
+                                Toast.makeText(this, "记录已移除，文件将在后台清理", Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(this, "已删除本地音频，学习记录已保留", Toast.LENGTH_SHORT).show()
+                            }
+                            renderPage()
+                        }
+                        .show()
+                })
+            } else if (resource.status in setOf("failed", "expired") && resource.rightsStatus == "cleared") {
+                item.addView(vSpace(8))
+                item.addView(pillButton("重新下载", false) {
+                    if (discovery.requeueExpiredDownload(resource.id)) {
+                        ListeningResourceAutomation.enqueueDownload(this, resource.id)
+                        Toast.makeText(this, "已加入 Wi-Fi 下载队列", Toast.LENGTH_SHORT).show()
+                        renderPage()
+                    }
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            } else if (resource.rightsStatus == "review_required") {
+                item.addView(vSpace(5))
+                item.addView(text("来源许可尚未满足自动离线保存条件，因此不会擅自下载。", 10f, secondary))
+            }
+            parent.addView(item)
+            parent.addView(vSpace(7))
+        }
+    }
+
+    private fun openListeningAudioPicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "audio/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivityForResult(intent, REQUEST_IMPORT_LISTENING_AUDIO)
+    }
+
+    private fun saveUserListeningUpload(uri: Uri) {
+        // Copying and probing a user-selected file can take seconds (or minutes
+        // for a large document provider stream). Never do this work on the UI thread.
+        val mime = runCatching { contentResolver.getType(uri).orEmpty() }.getOrDefault("")
+        if (mime.isNotBlank() && !mime.startsWith("audio/", ignoreCase = true)) {
+            Toast.makeText(this, "请选择音频文件", Toast.LENGTH_SHORT).show()
+            return
+        }
+        Toast.makeText(this, "正在导入音频，请稍候…", Toast.LENGTH_SHORT).show()
+        val id = java.util.UUID.randomUUID().toString()
+        val directory = java.io.File(filesDir, "user-listening")
+        val worker = Thread({
+            var destination: java.io.File? = null
+            try {
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw java.io.IOException("无法创建本地听力目录")
+                }
+                val displayName = runCatching {
+                    contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { cursor ->
+                            if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
+                        }.orEmpty()
+                }.getOrDefault("")
+                val extensionFromName = displayName.substringAfterLast('.', "").lowercase()
+                    .takeIf { it.matches(Regex("[a-z0-9]{1,8}")) }
+                val extension = when (mime.lowercase()) {
+                    "audio/mpeg" -> "mp3"
+                    "audio/mp4", "audio/m4a", "audio/x-m4a" -> "m4a"
+                    "audio/aac" -> "aac"
+                    "audio/ogg", "audio/opus" -> "ogg"
+                    "audio/wav", "audio/x-wav", "audio/vnd.wave" -> "wav"
+                    "audio/flac", "audio/x-flac" -> "flac"
+                    else -> extensionFromName ?: "audio"
+                }
+                val targetFile = java.io.File(directory, "$id.$extension")
+                destination = targetFile
+                val input = contentResolver.openInputStream(uri)
+                    ?: throw java.io.IOException("无法读取所选音频")
+                var copied = 0L
+                input.use { source ->
+                    java.io.FileOutputStream(targetFile).use { output ->
+                        val buffer = ByteArray(32 * 1024)
+                        while (true) {
+                            val count = source.read(buffer)
+                            if (count < 0) break
+                            if (count == 0) continue
+                            copied += count
+                            require(copied <= MAX_USER_AUDIO_BYTES) { "音频文件不能超过 100 MB" }
+                            output.write(buffer, 0, count)
+                        }
+                        output.fd.sync()
+                    }
+                }
+                require(copied > 0L) { "音频文件为空" }
+                val retriever = android.media.MediaMetadataRetriever()
+                val durationMs = try {
+                    retriever.setDataSource(targetFile.absolutePath)
+                    retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                        ?.toLongOrNull() ?: 0L
+                } finally {
+                    retriever.release()
+                }
+                require(durationMs > 0L) { "无法识别音频格式或音频时长" }
+                val rawSuggestedTitle = displayName.ifBlank { uri.lastPathSegment.orEmpty() }
+                    .substringAfterLast('/').substringAfterLast(':')
+                    .ifBlank { "我的听力音频" }
+                val suggestedTitle = rawSuggestedTitle.substringBeforeLast('.', rawSuggestedTitle)
+                    .ifBlank { "我的听力音频" }
+                listeningPlaybackHandler.post {
+                    if (isFinishing || isDestroyed) {
+                        destination?.delete()
+                        return@post
+                    }
+                    val titleInput = EditText(this).apply {
+                        setSingleLine(true)
+                        setText(suggestedTitle)
+                        hint = "给这段听力起个名称"
+                    }
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("保存听力内容")
+                        .setMessage("音频已完成校验并复制到本地。你可以为它设置一个便于查找的名称。")
+                        .setView(titleInput)
+                        .setNegativeButton("取消") { _, _ -> destination?.delete() }
+                        .setPositiveButton("保存") { _, _ ->
+                            val title = titleInput.text.toString().trim().ifBlank { "我的听力音频" }.take(100)
+                            val records = readUserListeningUploads()
+                            records.put(JSONObject().apply {
+                                put("id", id)
+                                put("title", title)
+                                put("path", targetFile.absolutePath)
+                                put("mime", mime)
+                                put("size", copied)
+                                put("duration_ms", durationMs)
+                                put("added_at", System.currentTimeMillis())
+                            })
+                            prefs.edit().putString(KEY_USER_LISTENING_UPLOADS, records.toString()).apply()
+                            Toast.makeText(this, "已加入我的听力库", Toast.LENGTH_SHORT).show()
+                            renderPage()
+                        }
+                        .setOnCancelListener { destination?.delete() }
+                        .show()
+                }
+            } catch (error: Exception) {
+                destination?.delete()
+                listeningPlaybackHandler.post {
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(this, "导入失败：${error.message ?: "文件无法读取"}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }, "words-audio-import")
+        worker.isDaemon = true
+        worker.start()
+    }
+
+    private fun readUserListeningUploads(): JSONArray = runCatching {
+        JSONArray(prefs.getString(KEY_USER_LISTENING_UPLOADS, "[]"))
+    }.getOrDefault(JSONArray())
+
+    private fun renderUserListeningUploads(parent: LinearLayout) {
+        val records = readUserListeningUploads()
+        val card = card(15)
+        card.addView(text("我的上传", 14f, ink, true))
+        card.addView(vSpace(4))
+        card.addView(text("可导入自己制作或获准使用的听力音频，包括通过 ChatGPT 等工具生成后保存的音频。文件仅保存在本机。", 11f, secondary))
+        if (records.length() == 0) {
+            card.addView(vSpace(6))
+            card.addView(text("还没有上传内容。", 11f, secondary))
+        } else {
+            for (index in 0 until records.length()) {
+                val record = records.optJSONObject(index) ?: continue
+                val id = record.optString("id")
+                val title = record.optString("title", "我的听力音频")
+                val file = java.io.File(record.optString("path"))
+                card.addView(vSpace(9))
+                card.addView(text(title, 13f, ink, true))
+                val durationMs = record.optLong("duration_ms", 0L)
+                val durationLabel = if (durationMs > 0L) " · ${durationMs / 60_000L}分${(durationMs % 60_000L) / 1_000L}秒" else ""
+                card.addView(text(
+                    (if (file.isFile) "本地文件 · ${(file.length() / 1024L).coerceAtLeast(1L)} KB" else "文件缺失") + durationLabel,
+                    10f, secondary
+                ))
+                if (file.isFile) {
+                    card.addView(vSpace(5))
+                    card.addView(pillButton("播放音频  →", false) {
+                        val controller = listeningMediaController
+                        if (controller == null) {
+                            Toast.makeText(this, "播放器正在连接，请稍后再试", Toast.LENGTH_SHORT).show()
+                        } else {
+                            listeningPlaybackCoordinator.checkpoint(controller)
+                            tts.stop()
+                            val item = MediaItem.Builder()
+                                .setMediaId("user-upload:$id")
+                                .setUri(Uri.fromFile(file))
+                                .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist("Words · 我的上传").build())
+                                .build()
+                            controller.setMediaItem(item)
+                            controller.prepare()
+                            controller.play()
+                        }
+                    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                }
+                card.addView(vSpace(4))
+                card.addView(quietButton("删除这条上传") {
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("删除本地音频？")
+                        .setMessage("只删除你导入的音频文件及其本地记录。")
+                        .setNegativeButton("取消", null)
+                        .setPositiveButton("删除") { _, _ ->
+                            if (listeningMediaController?.currentMediaItem?.mediaId == "user-upload:$id") {
+                                listeningMediaController?.stop()
+                                listeningMediaController?.clearMediaItems()
+                            }
+                            if (file.exists() && !file.delete()) {
+                                Toast.makeText(this, "无法删除音频文件，请检查存储空间后重试", Toast.LENGTH_LONG).show()
+                                return@setPositiveButton
+                            }
+                            val remaining = JSONArray()
+                            for (j in 0 until records.length()) {
+                                val item = records.optJSONObject(j) ?: continue
+                                if (item.optString("id") != id) remaining.put(item)
+                            }
+                            prefs.edit().putString(KEY_USER_LISTENING_UPLOADS, remaining.toString()).apply()
+                            renderPage()
+                        }
+                })
+            }
+        }
+        parent.addView(card)
+    }
+
+    private fun playDiscoveredResource(resource: DiscoveredListeningResource) {
+        val file = java.io.File(resource.localFilePath)
+        if (!file.isFile) {
+            Toast.makeText(this, "本地音频文件不存在，等待重新下载", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val controller = listeningMediaController
+        if (controller == null) {
+            Toast.makeText(this, "播放器正在连接，请稍后再试", Toast.LENGTH_SHORT).show()
+            return
+        }
+        listeningPlaybackCoordinator.checkpoint(controller)
+        tts.stop()
+        val progress = ListeningDiscoveryRepository(db).getResourcePlayback(resource.id)
+        val item = MediaItem.Builder()
+            .setMediaId("resource:${resource.id}")
+            .setUri(Uri.fromFile(file))
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(resource.title)
+                    .setArtist("Words · 自动发现资源")
+                    .setExtras(Bundle().apply { putString("resource_id", resource.id) })
+                    .build()
+            )
+            .build()
+        val resumePosition = progress?.positionMs?.coerceAtLeast(0L) ?: 0L
+        val safePosition = if (resource.durationMs > 0L && resumePosition >= resource.durationMs - 2_000L) 0L else resumePosition
+        controller.setMediaItem(item, safePosition)
+        controller.prepare()
+        controller.setPlaybackSpeed(progress?.speed?.coerceIn(0.5f, 2f) ?: 1f)
+        controller.play()
+        Toast.makeText(this, "正在播放本地音频", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun renderListeningIntro(parent: LinearLayout) {
+        val episode = listeningRepository.getEpisodeForDailyAssignment(java.time.LocalDate.now().toString(), listeningEpisodeId)
+            ?: listeningRepository.getEpisode(listeningEpisodeId)
+            ?: return
+        addSectionTitle(parent, "课程导入", "先了解场景，不提前展示原文")
+        parent.addView(vSpace(14))
+        val c = card(19)
+        c.addView(text(episode.title, 21f, ink, true))
+        c.addView(vSpace(8))
+        c.addView(text(episode.description, 13f, secondary))
+        c.addView(vSpace(13))
+        c.addView(text("${episode.level}  ·  ${episode.categoryLabel}  ·  演示短课", 11f, accent, true))
+        c.addView(vSpace(13))
+        c.addView(text("训练流程", 14f, ink, true))
+        c.addView(vSpace(5))
+        c.addView(text("第一遍盲听 → 5 道理解题 → 逐句精听 → 原文翻译与语音解析 → 复盘。开始答题前不会显示全文。", 12f, secondary))
+        c.addView(vSpace(16))
+        c.addView(pillButton("开始第一遍盲听", true) {
+            transitionListeningStage("blind") {
+                val previousAttemptId = prefs.getLong(KEY_LISTENING_ATTEMPT_ID, -1L)
+                if (previousAttemptId > 0L) {
+                    val previousAttempt = listeningRepository.getAttemptProgress(previousAttemptId)
+                    if (previousAttempt != null && !previousAttempt.isCompleted) {
+                        listeningRepository.abandonAttempt(previousAttemptId)
+                    }
+                }
+                listeningAttemptId = listeningRepository.startAttempt(episode.id, listeningArchiveAssignmentDate)
+                listeningQuestionIndex = 0
+                persistListeningAttemptUiState()
+                listeningCorrectCount = 0
+                listeningSelectedChoiceId = null
+                listeningSubmitted = false
+                listeningCurrentCorrect = null
+                listeningCorrectChoiceId = null
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        c.addView(vSpace(5))
+        c.addView(quietButton("返回听力首页") {
+            listeningArchiveAssignmentDate = null
+            transitionListeningStage("home")
+        })
+        parent.addView(c)
+    }
+
+    private fun renderListeningBlind(parent: LinearLayout) {
+        val episode = listeningRepository.getEpisodeForAttempt(listeningAttemptId) ?: return
+        val sentences = listeningRepository.getSentencesForAttempt(listeningAttemptId)
+        addSectionTitle(parent, "第一遍 · 盲听", "先完整听，不看原文")
+        parent.addView(vSpace(12))
+        val c = card(19)
+        c.addView(text(episode.title, 18f, ink, true))
+        c.addView(vSpace(7))
+        c.addView(text("请先听完整段落，尝试抓住主题、人物目的和关键变化。不要急着逐词翻译。", 12f, secondary))
+        c.addView(vSpace(15))
+        c.addView(text(if (episode.isDemo) "系统英语语音 · 演示模式" else "课程音频 · 正式训练", 11f, accent, true))
+        c.addView(vSpace(9))
+        c.addView(pillButton("▶  播放完整音频", true) {
+            playListeningEpisode(episode)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        c.addView(vSpace(8))
+        c.addView(pillButton("重新播放", false) {
+            playListeningEpisode(episode)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addListeningSpeedControls(c, episode)
+        c.addView(vSpace(14))
+        c.addView(text("盲听阶段不会显示英文原文和中文翻译。播放完成后再进入理解测试。", 11f, secondary))
+        c.addView(vSpace(13))
+        c.addView(pillButton("我已完成初听，开始答题", true) {
+            tts.stop()
+            pauseListeningAudio()
+            transitionListeningStage("quiz") {
+                listeningRepository.updateAttemptStage(listeningAttemptId, "quiz")
+                listeningQuestionIndex = 0
+                listeningSelectedChoiceId = null
+                listeningSubmitted = false
+                persistListeningAttemptUiState()
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        c.addView(vSpace(5))
+        c.addView(quietButton("退出课程") {
+            tts.stop()
+            pauseListeningAudio()
+            transitionListeningStage("home")
+        })
+        parent.addView(c)
+    }
+
+    private fun renderListeningQuiz(parent: LinearLayout) {
+        if (listeningMediaController?.isPlaying == true) listeningMediaController?.pause()
+        if (::tts.isInitialized) tts.stop()
+        val episode = listeningRepository.getEpisodeForAttempt(listeningAttemptId) ?: return
+        val questions = listeningRepository.getQuestionsForAttempt(listeningAttemptId)
+        val question = questions.getOrNull(listeningQuestionIndex)
+        if (question == null) {
+            val firstUnanswered = questions.indexOfFirst { candidate ->
+                listeningRepository.getAttemptAnswer(listeningAttemptId, candidate.id) == null
+            }
+            when {
+                firstUnanswered >= 0 -> {
+                    listeningQuestionIndex = firstUnanswered
+                    renderListeningQuiz(parent)
+                }
+                questions.isNotEmpty() -> {
+                    listeningRepository.finishAttempt(listeningAttemptId)
+                    listeningStage = "review"
+                    renderListeningReview(parent)
+                }
+                else -> {
+                    clearActiveListeningAttempt()
+                    listeningStage = "home"
+                    renderListeningHome(parent)
+                }
+            }
+            return
+        }
+        addSectionTitle(parent, "理解测试", "第 ${listeningQuestionIndex + 1} / ${questions.size} 题")
+        parent.addView(vSpace(11))
+        val progress = card(13)
+        progress.addView(text("${question.typeLabel}  ·  ${episode.title}", 11f, secondary, true))
+        progress.addView(vSpace(8))
+        progress.addView(text(question.prompt, 20f, ink, true))
+        progress.addView(vSpace(14))
+        question.options.forEach { option ->
+            val selected = listeningSelectedChoiceId == option.id
+            val backgroundColor = if (listeningSubmitted && listeningCorrectChoiceId == option.id) softAccent else if (selected) 0xFFF1F3F7.toInt() else white
+            val borderColor = if (listeningSubmitted && listeningCorrectChoiceId == option.id) accent else if (selected) 0xFFB9C2D6.toInt() else line
+            val optionView = text(
+                option.content,
+                16f,
+                if (listeningSubmitted && listeningCorrectChoiceId == option.id) accent else ink,
+                selected || (listeningSubmitted && listeningCorrectChoiceId == option.id)
+            ).apply {
+                setPadding(dp(16), dp(17), dp(16), dp(17))
+                background = rounded(backgroundColor, borderColor, 13)
+                isEnabled = !listeningSubmitted
+                isClickable = !listeningSubmitted
+                setOnClickListener {
+                    listeningSelectedChoiceId = option.id
+                    persistListeningAttemptUiState()
+                    renderPage()
+                }
+            }
+            progress.addView(optionView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            progress.addView(vSpace(7))
+        }
+
+        if (!listeningSubmitted) {
+            progress.addView(pillButton("提交答案", true) {
+                val selectedId = listeningSelectedChoiceId
+                if (selectedId == null) {
+                    Toast.makeText(this, "请先选择一个选项", Toast.LENGTH_SHORT).show()
+                } else {
+                    val selected = question.options.firstOrNull { it.id == selectedId }
+                    if (selected != null) {
+                        listeningCurrentCorrect = listeningRepository.recordAnswer(
+                            listeningAttemptId, question.id, selected.id
+                        )
+                        if (listeningCurrentCorrect == true) listeningCorrectCount += 1
+                        listeningCorrectChoiceId = listeningRepository.getCorrectChoiceId(listeningAttemptId, question.id)
+                        listeningSubmitted = true
+                        persistListeningAttemptUiState()
+                        renderPage()
+                    }
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        } else {
+            val evidence = listeningRepository.getSentencesForAttempt(listeningAttemptId).firstOrNull { it.id == question.evidenceSentenceId }
+            progress.addView(vSpace(4))
+            progress.addView(text(
+                if (listeningCurrentCorrect == true) "回答正确" else "这题还需要加强",
+                14f, if (listeningCurrentCorrect == true) accent else 0xFFB66B45.toInt(), true
+            ))
+            progress.addView(vSpace(6))
+            progress.addView(text(question.explanation, 15f, secondary))
+            if (evidence != null) {
+                progress.addView(vSpace(7))
+                progress.addView(text("音频原句：${evidence.english}", 15f, ink, true))
+                progress.addView(vSpace(4))
+                progress.addView(text("原句翻译：${evidence.chinese}", 14f, secondary))
+            }
+            progress.addView(vSpace(13))
+            progress.addView(pillButton(
+                if (listeningQuestionIndex == questions.lastIndex) "查看训练复盘" else "下一题  →",
+                true
+            ) {
+                if (listeningQuestionIndex == questions.lastIndex) {
+                    transitionListeningStage("review") {
+                        listeningRepository.finishAttempt(listeningAttemptId)
+                    }
+                } else {
+                    transitionListeningStage("quiz") {
+                        listeningQuestionIndex += 1
+                        listeningSelectedChoiceId = null
+                        listeningSubmitted = false
+                        listeningCurrentCorrect = null
+                        listeningCorrectChoiceId = null
+                        persistListeningAttemptUiState()
+                    }
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        parent.addView(progress)
+    }
+
+    private fun addListeningSpeedControls(parent: LinearLayout, episode: ListeningEpisode) {
+        if (episode.isDemo || episode.audioUrl.isNullOrBlank()) return
+        parent.addView(vSpace(12))
+        parent.addView(text("播放速度", 11f, secondary, true))
+        parent.addView(vSpace(6))
+        val speedRow = row()
+        val currentSpeed = listeningPlaybackCoordinator.currentSpeed(listeningMediaController, episode)
+        listOf(0.8f, 1.0f, 1.25f, 1.5f).forEach { speed ->
+            val label = when (speed) {
+                0.8f -> "0.8×"
+                1.0f -> "1.0×"
+                1.25f -> "1.25×"
+                else -> "1.5×"
+            }
+            speedRow.addView(
+                pillButton(label, kotlin.math.abs(currentSpeed - speed) < 0.01f) {
+                    listeningPlaybackCoordinator.setSpeed(listeningMediaController, episode, speed)
+                    renderPage()
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+        }
+        parent.addView(speedRow)
+    }
+
+    private fun renderListeningReview(parent: LinearLayout) {
+        val episode = listeningRepository.getEpisodeForAttempt(listeningAttemptId) ?: return
+        val sentences = listeningRepository.getSentencesForAttempt(listeningAttemptId)
+        val questions = listeningRepository.getQuestionsForAttempt(listeningAttemptId)
+        val answerReviews = listeningRepository.getAttemptAnswerReviews(listeningAttemptId).associateBy { it.questionId }
+        val persistedCorrectCount = answerReviews.values.count { it.isCorrect }
+        val score = if (questions.isEmpty()) 0 else (persistedCorrectCount * 100 / questions.size)
+        addSectionTitle(parent, "训练复盘", "把没听出来的内容真正听明白")
+        parent.addView(vSpace(12))
+        val result = card(18)
+        result.addView(text("本次正确率", 12f, secondary, true))
+        result.addView(vSpace(4))
+        result.addView(text("$score%", 34f, accent, true))
+        result.addView(vSpace(4))
+        result.addView(text("${persistedCorrectCount} / ${questions.size} 道题答对", 12f, secondary))
+        result.addView(vSpace(11))
+        result.addView(text("成绩只记录本次作答，不覆盖此前训练记录。后续重做会产生一条新的训练记录。", 11f, secondary))
+        parent.addView(result)
+        parent.addView(vSpace(15))
+
+        addSectionTitle(parent, "逐句精听", "逐句播放，先听声音，再核对意思")
+        addListeningSpeedControls(parent, episode)
+        sentences.forEachIndexed { index, sentence ->
+            parent.addView(vSpace(8))
+            val sentenceCard = card(14)
+            val header = row()
+            header.addView(text("0${index + 1}".takeLast(2), 11f, accent, true))
+            header.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            header.addView(quietButton("播放本句") {
+                playListeningSentence(episode, sentence)
+            })
+            sentenceCard.addView(header)
+            sentenceCard.addView(vSpace(5))
+            sentenceCard.addView(text(sentence.english, 16f, ink, true))
+            sentenceCard.addView(vSpace(5))
+            sentenceCard.addView(text(sentence.chinese, 14f, secondary))
+            if (sentence.pronunciationNote.isNotBlank()) {
+                sentenceCard.addView(vSpace(7))
+                sentenceCard.addView(text("语音提示：${sentence.pronunciationNote}", 11f, accent))
+            }
+            parent.addView(sentenceCard)
+        }
+        parent.addView(vSpace(15))
+        addSectionTitle(parent, "答题解析")
+        questions.forEachIndexed { index, question ->
+            val answerCard = card(14)
+            answerCard.addView(text("第 ${index + 1} 题 · ${question.typeLabel}", 11f, accent, true))
+            answerCard.addView(vSpace(4))
+            answerCard.addView(text(question.prompt, 13f, ink, true))
+            answerCard.addView(vSpace(6))
+            val answer = answerReviews[question.id]
+            if (answer == null || answer.selectedContent.isNullOrBlank()) {
+                answerCard.addView(text("本题未记录作答", 11f, secondary))
+            } else {
+                answerCard.addView(
+                    text(
+                        "你的选择：${answer.selectedContent}",
+                        11f,
+                        if (answer.isCorrect) accent else secondary,
+                        answer.isCorrect
+                    )
+                )
+                if (!answer.isCorrect) {
+                    answerCard.addView(vSpace(3))
+                    answerCard.addView(text("正确答案：${answer.correctContent}", 11f, accent, true))
+                }
+            }
+            val evidence = sentences.firstOrNull { it.id == question.evidenceSentenceId }
+            if (evidence != null) {
+                answerCard.addView(vSpace(6))
+                answerCard.addView(text("音频原句：${evidence.english}", 14f, ink, true))
+                answerCard.addView(vSpace(4))
+                answerCard.addView(text("原句翻译：${evidence.chinese}", 13f, secondary))
+            }
+            answerCard.addView(vSpace(6))
+            answerCard.addView(text(question.explanation, 13f, secondary))
+            parent.addView(vSpace(7))
+            parent.addView(answerCard)
+        }
+        parent.addView(vSpace(15))
+        parent.addView(pillButton("再练一次", true) {
+            transitionListeningStage("blind") {
+                listeningAttemptId = listeningRepository.startAttempt(episode.id, listeningArchiveAssignmentDate)
+                listeningQuestionIndex = 0
+                persistListeningAttemptUiState()
+                listeningCorrectCount = 0
+                listeningSelectedChoiceId = null
+                listeningSubmitted = false
+                listeningCurrentCorrect = null
+                listeningCorrectChoiceId = null
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        parent.addView(vSpace(6))
+        parent.addView(pillButton("返回听力首页", false) {
+            tts.stop()
+            pauseListeningAudio()
+            transitionListeningStage("home") {
+                clearActiveListeningAttempt()
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
     private fun renderStats(parent: LinearLayout) {
         addSectionTitle(parent, "学习统计", "数据仅保存在这台设备上")
         parent.addView(vSpace(18))
@@ -2293,6 +3638,10 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     @Deprecated("Deprecated in Android API; retained for broad device compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_IMPORT_LISTENING_AUDIO && resultCode == Activity.RESULT_OK) {
+            data?.data?.let(::saveUserListeningUpload)
+            return
+        }
         if (requestCode == REQUEST_IMPORT_PACK && resultCode == Activity.RESULT_OK) {
             val uri = data?.data ?: return
             try {
@@ -2312,10 +3661,14 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     companion object {
         private const val TAB_BROWSE = 0
         private const val TAB_STUDY = 1
-        private const val TAB_BOOKS = 2
-        private const val TAB_STATS = 3
-        private const val TAB_SETTINGS = 4
+        private const val TAB_LISTENING = 2
+        private const val TAB_BOOKS = 3
+        private const val TAB_STATS = 4
+        private const val TAB_SETTINGS = 5
         private const val REQUEST_IMPORT_PACK = 4102
+        private const val REQUEST_IMPORT_LISTENING_AUDIO = 4103
+        private const val KEY_USER_LISTENING_UPLOADS = "user_listening_uploads_v1"
+        private const val MAX_USER_AUDIO_BYTES = 100L * 1024L * 1024L
         private const val KEY_BOOK = "active_book"
         private const val KEY_QUEUE = "study_queue"
         private const val KEY_QUEUE_INDEX = "study_queue_index"
@@ -2339,5 +3692,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         private const val KEY_QUIZ_SHOW_EXPLANATION = "quiz_show_explanation"
         private const val KEY_FEEDBACK_SOUND = "feedback_sound"
         private const val KEY_FEEDBACK_HAPTICS = "feedback_haptics"
+        private const val KEY_LISTENING_ATTEMPT_ID = "listening_active_attempt_id"
+        private const val KEY_LISTENING_QUESTION_INDEX = "listening_question_index"
+        private const val KEY_LISTENING_SELECTED_CHOICE_ID = "listening_selected_choice_id"
     }
 }
